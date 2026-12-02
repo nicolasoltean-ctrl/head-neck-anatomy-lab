@@ -74,3 +74,6 @@ heat within 3 mm of a laryngeal nerve or a grip on one records a nerve injury, a
 dragging the structure aside with a retractor or finger (a plain click applies the scripted `pose`). Every act is logged in the
 structure's resting frame (`surg.acts`), so Back and Next rebuild the same field by replay. Blood lost and injuries are kept for the
 case result.
+
+The Surgery menu shows only procedures without `"hidden": true`. Since 2026-12-02 only the thyroidectomy is shown (the focus for
+now); the other six are parked with that flag. With one open procedure the menu is its step list (click a step to start there).
