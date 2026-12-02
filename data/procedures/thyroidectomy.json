@@ -40,7 +40,13 @@
      "vein",
      "bone"
     ],
-    "peel": 0
+    "peel": 0,
+    "target": [
+     0,
+     1.468,
+     0.025
+    ],
+    "dist": 0.42
    },
    "action": "General anaesthesia with an endotracheal tube. A bolster between the scapulae extends the neck slightly, the head rests on a ring, and the table is tilted 30 degrees head-up to empty the neck veins. The head is draped free so that it can be turned. No prophylactic antibiotics are needed.",
    "focus": [
@@ -96,7 +102,37 @@
     "Sternal notch below; medial borders of the two sternocleidomastoids at either end.",
     "The isthmus usually lies over the second and third tracheal rings."
    ],
-   "pearl": "Use a natural skin crease: the scar hides well, though it tends to descend with age."
+   "pearl": "Use a natural skin crease: the scar hides well, though it tends to descend with age.",
+   "intro": {
+    "beats": [
+     {
+      "anim": "intubate",
+      "text": "General anaesthesia with an endotracheal tube."
+     },
+     {
+      "anim": "bolster",
+      "text": "A bolster between the scapulae extends the neck slightly."
+     },
+     {
+      "anim": "ring",
+      "text": "The head rests on a ring."
+     },
+     {
+      "anim": "tilt",
+      "text": "The table is tilted 30 degrees head-up to empty the neck veins."
+     },
+     {
+      "anim": "drape",
+      "text": "The head is draped free so that it can be turned."
+     },
+     {
+      "anim": "noabx",
+      "text": "No prophylactic antibiotics are needed."
+     }
+    ],
+    "done": "The patient is positioned.",
+    "begin": "Begin: mark and incise"
+   }
   },
   {
    "title": "Subplatysmal flaps",

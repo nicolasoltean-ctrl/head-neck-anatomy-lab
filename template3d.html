@@ -304,6 +304,50 @@ body.entering #gl { transition: opacity .55s ease .6s; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .steps button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 14px; color: var(--fg); }
 .steps button:hover { border-color: var(--accent); background: var(--accent-soft); } .steps i { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-3); width: 18px; flex: none; }
 .notes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--fg-2); padding: 4px 0; } .notes > div { display: grid; gap: 10px; padding-top: 8px; }
+/* theatre: a simulation case fills the whole window, the operating panel floats over it */
+body.theatre { overflow: hidden; }
+body.theatre header.top, body.theatre .toolbar, body.theatre .controls, body.theatre .foot { display: none; }
+body.theatre .wrap { padding: 0; max-width: none; }
+body.theatre .plate { position: static; }
+body.theatre .stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; min-height: 0; max-height: none; border: 0; border-radius: 0; z-index: 30; background: radial-gradient(120% 90% at 42% 18%, var(--splash-hi), var(--splash-mid) 55%, var(--splash-lo)); }
+body.theatre .stage::before, body.theatre .stage .hint { display: none; }
+body.theatre .stage .views { left: 14px; right: auto; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 52px); }
+body.theatre .stage .corner { top: auto; bottom: 8px; left: 14px; }
+body.theatre .panel { position: fixed; z-index: 40; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; bottom: 12px; width: min(380px, calc(100vw - 24px)); overflow-y: auto; overscroll-behavior: contain; }
+body.theatre .panel > * { flex: none; }
+body.theatre .panel .card { background: color-mix(in srgb, var(--bg-2) 91%, transparent); box-shadow: var(--shadow); }
+body.theatre.preop-on .panel, body.theatre.preop-on .stage .views { display: none; }
+@media (max-width: 760px) { body.theatre .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 54vh; } }
+.theatre-bar { position: absolute; left: 14px; top: max(12px, env(safe-area-inset-top, 0px)); display: none; gap: 8px; align-items: center; z-index: 4; }
+body.theatre .theatre-bar { display: flex; }
+.theatre-bar .btn { padding: 6px 14px; font-size: 13px; }
+.theatre-bar span { font-family: var(--font-display); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: var(--fg-2); margin-left: 8px; }
+@media (max-width: 560px) { .theatre-bar span { display: none; } }
+.preop { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: grab; overflow: hidden; }
+.preop[hidden], .preop [hidden] { display: none; }
+.preop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none; background: linear-gradient(to top, var(--splash-mid) 26%, color-mix(in srgb, var(--splash-mid) 82%, transparent) 52%, transparent); transition: opacity .35s; }
+.preop.leaving::after { opacity: 0; }
+.po-foot { z-index: 1; position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(860px, calc(100% - 32px)); display: grid; justify-items: center; gap: 10px; text-align: center; cursor: default; transition: opacity .35s, transform .35s; }
+.preop.leaving .po-foot { opacity: 0; transform: translate(-50%, 18px); pointer-events: none; }
+.po-count { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
+.po-text { margin: 0; min-height: 2.5em; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 2.7vw, 32px); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; color: var(--fg); }
+.po-text span { animation: po-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes po-in { from { opacity: 0; transform: translateY(14px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+.po-bars { display: flex; gap: 6px; width: min(430px, 86%); }
+.po-bars button { flex: 1; height: 5px; border: 0; padding: 0; border-radius: 3px; overflow: hidden; cursor: pointer; background: color-mix(in srgb, var(--fg-3) 28%, transparent); }
+.po-bars i { display: block; height: 100%; width: 0; background: var(--accent); }
+.po-nav { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.po-nav .btn:disabled { opacity: .45; cursor: default; }
+.po-tag { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-mono); font-size: 13px; font-weight: 500; background: var(--fg); color: var(--bg); padding: 3px 11px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+.po-inset { position: absolute; border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 6px; pointer-events: none; box-shadow: var(--shadow); }
+.po-inset > span { position: absolute; left: 8px; top: 8px; font-size: 12px; font-weight: 600; color: var(--fg); background: color-mix(in srgb, var(--bg-2) 90%, transparent); padding: 2px 9px; border-radius: 999px; }
+.po-gauge { position: absolute; right: 9px; top: 10px; bottom: 10px; width: 9px; border-radius: 5px; overflow: hidden; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--fg-3) 25%, transparent); }
+.po-gauge i { display: block; width: 100%; height: 100%; background: var(--c-vein); }
+.po-abx { position: absolute; right: 9%; top: 17%; width: clamp(104px, 13vw, 176px); pointer-events: none; }
+.po-abx .ink { stroke: var(--fg-2); } .po-abx .no { stroke: var(--bad); }
+.case-launch { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-fg); cursor: pointer; text-align: left; transition: transform .15s, filter .15s; }
+.case-launch:hover { filter: brightness(1.07); transform: translateY(-1px); } .case-launch b { font-family: var(--font-display); font-size: 21px; letter-spacing: -.02em; } .case-launch span { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.replay { justify-self: start; }
 /* the endoscope view: a round image on black */
 .stage.is-scope { background-color: #06080c; border-color: transparent; }
 .stage.is-scope::before, .stage.is-scope .views, .stage.is-scope .hint, .stage.is-scope .corner { display: none; }
@@ -349,6 +393,23 @@ body.entering #gl { transition: opacity .55s ease .6s; }
         <div class="pop" id="pop" role="menu" aria-label="Actions for the selection" hidden></div>
         <div class="scope-tags" id="scope-tags" hidden></div>
         <div class="scope-hud" id="scope-hud" hidden></div>
+        <div class="preop" id="preop" hidden>
+          <div class="po-inset" id="po-inset" hidden><span>Neck veins emptying</span><div class="po-gauge" title="Venous filling"><i id="po-fill"></i></div></div>
+          <span class="po-tag" id="po-angle" hidden></span>
+          <span class="po-tag" id="po-ext" hidden>Neck extended</span>
+          <svg class="po-abx" id="po-abx" viewBox="0 0 120 120" role="img" aria-label="No antibiotics" hidden>
+            <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="ink"><rect x="30" y="46" width="28" height="42" rx="6"/><rect x="34" y="34" width="20" height="12" rx="3"/><path d="M30 62h28M30 74h28"/><path d="M68 90l24-40M86 46l14 8M93 50l8-13M97 35l8 5M64 97l4-7"/></g>
+            <circle class="no" id="po-ring" cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)"/>
+            <path class="no" id="po-slash" d="M24 24L96 96" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="102" stroke-dashoffset="102"/>
+          </svg>
+          <div class="po-foot">
+            <p class="po-count" id="po-count"></p>
+            <p class="po-text" id="po-text" aria-live="polite"></p>
+            <div class="po-bars" id="po-bars"></div>
+            <div class="po-nav"><button class="btn" id="po-back">Back</button><button class="btn" id="po-play">Pause</button><button class="btn primary" id="po-next">Next</button><button class="linkbtn" id="po-skip">Skip to operation</button><button class="btn" id="po-replay" hidden>Replay</button><button class="btn primary" id="po-begin" hidden></button></div>
+          </div>
+        </div>
+        <div class="theatre-bar"><button class="btn" id="th-exit">Exit</button><button class="btn" id="th-full">Full screen</button><span id="th-title"></span></div>
         <div class="hint">drag rotate · right-drag or shift-drag pan · scroll zoom · click to select · shift-click adds</div>
       </div>
       <div class="controls">
@@ -517,8 +578,10 @@ function resize() {
   if (state.pop) { state.pop = null; popEl.hidden = true; }
   const r = canvas.parentElement.getBoundingClientRect();
   const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); scopeCam.aspect = w / h; scopeCam.updateProjectionMatrix(); needsRender = true;
-  if (state.mode === 'scope') scopeUpdate();
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (theatre.on && !preop.on) { const [ox, oy] = theatreOffset(h); camera.setViewOffset(w, h, ox, oy, w, h); } else camera.clearViewOffset(); // in theatre the view is centred in what the panel leaves free
+  camera.updateProjectionMatrix(); scopeCam.aspect = w / h; scopeCam.updateProjectionMatrix(); needsRender = true;
+  if (state.mode === 'scope') scopeUpdate(); if (preop.on) preopRender();
 }
 new ResizeObserver(resize).observe(canvas.parentElement);
 const VIEWS = { front: [0, 1.45], left: [Math.PI / 2, 1.5], right: [-Math.PI / 2, 1.5], back: [Math.PI, 1.45], top: [0, 0.05] };
@@ -891,7 +954,7 @@ function focusSelected() {
 function setMode(m) {
   const prev = state.mode; if (prev === m) return;
   if (prev === 'scope') scopeExit();
-  if (prev === 'surgery') { surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); sel.clear(); state.selected = null; renderMods(); }
+  if (prev === 'surgery') { theatreExit(); surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); sel.clear(); state.selected = null; renderMods(); }
   state.mode = m;
   for (const k of ['explore', 'quiz', 'surgery', 'scope']) document.getElementById('mode-' + k).setAttribute('aria-pressed', String(m === k));
   document.getElementById('explore-ui').style.display = m === 'explore' ? 'contents' : 'none';
@@ -929,6 +992,7 @@ function frameIds(ids, from, minDist) {
   else { orbit.target.copy(center); orbit.dist = radius * 3.4; }
   settleTok++; updateCamera();
 }
+function surgLeave() { surg.proc = null; surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); setPeel(0); theatreExit(); select(null); renderMods(); renderSurgery(); } // back to the surgery menu
 function surgStart(id) { surg.proc = PROCS.find(p => p.id === id) || null; surg.i = 0; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; surg.stats = new Map(); physReset(true); simCursor(); if (surg.proc) surgApply(); else renderSurgery(); }
 function surgGo(i) { if (!surg.proc) return; const n = surg.proc.steps.length; if (i < 0 || i > n) return; surg.acts = surg.acts.filter(a => a.k < i); surg.i = i; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; simCursor(); surgApply(); }
 function surgLayers(animate) { // what has been divided, retracted or removed so far: whole earlier steps, and the tasks already done in this one
@@ -959,10 +1023,11 @@ function surgPaint(still) { // still: keep the camera where it is
   const hold = (surg.check && !surg.check.done) || !!simTask(); // while something is still to be found or done, colour does not give it away
   sel.clear(); riskIds.clear(); state.selected = null; state.pop = null;
   if (!hold) { focus.forEach(id => sel.add(id)); risk.forEach(id => riskIds.add(id)); const L = labelsNamed(bare((st.focus || [''])[0]))[0]; state.selected = L ? L.key : null; }
-  applyVisibility(); updateCounts(); renderMods(); renderDetail();
+  applyVisibility(); theatreEyes(); updateCounts(); renderMods(); renderDetail();
   if (!still) { // long vessels and muscles would pull the view out: frame on the compact structures of the step when there are any
     const all = [...focus, ...risk], near = all.filter(id => { const m = meshes.get(id); return m && m.geometry.boundingSphere && m.geometry.boundingSphere.radius < 0.04; });
-    frameIds(P.sim && near.length ? near : all, st.view.from, P.sim ? 0.085 : undefined); }
+    frameIds(P.sim && near.length ? near : all, st.view.from, P.sim ? 0.085 : undefined);
+    if (st.view.dist) { orbit.target.set(...st.view.target); orbit.dist = st.view.dist * Math.max(1, 0.95 / camera.aspect); updateCamera(); } } // a step may fix its own framing (further back on a tall screen)
   renderSurgery();
 }
 function surgAnswer(key) {
@@ -1018,7 +1083,7 @@ function renderSurgery() {
   const stepList = p => `<ol class="steps">${p.steps.map((x, k) => `<li><button data-jump="${k}" data-in="${esc(p.id)}"><i>${k + 1}</i>${esc(x.title)}</button></li>`).join('')}</ol>`;
   if (!P) {
     const open = PROCS.filter(p => !p.hidden);
-    if (open.length === 1) { const p = open[0]; ui.innerHTML = `<div class="eyebrow">Surgery</div><h2>${esc(p.name)}</h2><div class="nav"><button class="btn primary" data-proc="${esc(p.id)}">Start</button></div>${stepList(p)}${credit(p)}${fine}`; return; }
+    if (open.length === 1) { const p = open[0]; ui.innerHTML = `<div class="eyebrow">Surgery</div><button class="case-launch" data-proc="${esc(p.id)}"><b>${esc(p.name)}</b><span>Start ›</span></button>${stepList(p)}${credit(p)}${fine}`; return; }
     ui.innerHTML = `<div class="eyebrow">Surgery</div><h2>Operations</h2><div class="proc-list">${open.map(p => `<button class="proc" data-proc="${esc(p.id)}"><b>${esc(p.name)}</b><span class="meta">${p.steps.length} steps</span></button>`).join('') || '<p class="muted">No procedures are installed.</p>'}</div>${fine}`;
     return;
   }
@@ -1052,14 +1117,15 @@ function renderSurgery() {
     ${hold ? '' : `<h3>In play</h3><div class="chips">${(st.focus || []).map(f => `<button class="s-chip" data-show="${esc(f)}">${esc(bare(f))}</button>`).join('')}</div>${riskHtml ? `<h3>At risk</h3><div class="risks">${riskHtml}</div>` : ''}`}
     ${T ? '' : `${(st.landmarks || []).length ? `<h3>Landmarks</h3><ul>${st.landmarks.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${st.pearl ? `<div class="pearl"><b>Pearl</b>${esc(st.pearl)}</div>` : ''}`}
     ${surg.log.length > 1 ? `<h3>Done in this step</h3><ul class="simlog">${surg.log.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${credit(P)}${fine}`;
-  ui.innerHTML = `<div class="eyebrow"><span>${esc(P.name)}</span><span>·</span><span>Step ${surg.i + 1} of ${n}</span></div><h2>${esc(st.title)}</h2>${dots}${check}${sim}
+  ui.innerHTML = `<div class="eyebrow"><span>${esc(P.name)}</span><span>·</span><span>Step ${surg.i + 1} of ${n}</span></div><h2>${esc(st.title)}</h2>${dots}${surg.i === 0 && st.intro ? '<button class="linkbtn replay" data-preop="1">Replay positioning</button>' : ''}${check}${sim}
     <div class="nav"><button class="btn" data-go="${surg.i - 1}" ${surg.i === 0 ? 'disabled' : ''}>Back</button><button class="btn primary" data-go="${surg.i + 1}"${T ? ' disabled' : ''}>${surg.i === n - 1 ? 'Finish' : 'Next step'}</button><span class="spacer"></span><button class="linkbtn" data-proc="">All steps</button></div>${notes('Step notes', reading)}`;
 }
 document.getElementById('surgery-ui').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('notes')) surg.notes = e.target.open; }, true);
 document.getElementById('surgery-ui').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.jump !== undefined) { surgStart(t.dataset.in); if (+t.dataset.jump) surgGo(+t.dataset.jump); }
-  else if (t.dataset.proc !== undefined) { if (t.dataset.proc) surgStart(t.dataset.proc); else { surg.proc = null; surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); select(null); renderMods(); renderSurgery(); } }
+  if (t.dataset.jump !== undefined) launchCase(t.dataset.in, +t.dataset.jump);
+  else if (t.dataset.preop) preopStart(surg.proc.steps[0].intro);
+  else if (t.dataset.proc !== undefined) { if (t.dataset.proc) launchCase(t.dataset.proc, 0); else surgLeave(); }
   else if (t.dataset.step !== undefined) surgGo(+t.dataset.step);
   else if (t.dataset.go !== undefined) surgGo(+t.dataset.go);
   else if (t.dataset.show) surgShow(t.dataset.show);
@@ -1674,7 +1740,7 @@ document.addEventListener('keydown', e => {
 function frame() {
   requestAnimationFrame(frame);
   if (state.spin) { orbit.theta += 0.004; updateCamera(); }
-  if (needsRender) { renderer.render(scene, activeCam()); needsRender = false; }
+  if (needsRender && !preop.on) { renderer.render(scene, activeCam()); needsRender = false; }
 }
 
 /* ---------- Opening screen ----------
@@ -1791,6 +1857,8 @@ function enterApp() {
 }
 introEl.addEventListener('click', enterApp);
 introEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterApp(); } });
+
+/*__PREOP__*/
 
 /* ---------- Boot ---------- */
 buildMaterials();

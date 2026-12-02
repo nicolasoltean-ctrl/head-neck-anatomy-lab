@@ -77,3 +77,13 @@ case result.
 
 The Surgery menu shows only procedures without `"hidden": true`. Since 2026-12-02 only the thyroidectomy is shown (the focus for
 now); the other six are parked with that flag. With one open procedure the menu is its step list (click a step to start there).
+
+## Theatre and the positioning intro (preop.js)
+
+`preop.js` (inlined by build3d.py at `/*__PREOP__*/`) opens a simulation case full-window and plays a step's `"intro"`:
+`{"beats": [{"anim", "text"}], "done", "begin"}`. Animations are named in `PRE_ANIM` (intubate, bolster, ring, tilt, drape,
+noabx); each sets a state object from its progress u, so any moment can be shown (`preop.i`, `preop.u`, `preopRender()` - use that
+to test in the preview, whose hidden pane throttles frames). The patient is the atlas skin sculpted smooth (the splash's
+`sculptGeometry`) plus a procedural trunk and limbs, laid on a table; neck extension, head turn, bolster lift and breathing are
+vertex-shader deformations shared by every patient material. Table, bolster, ring, tube, mask, drapes are procedural and
+schematic; airway and neck veins are the atlas meshes. Steps after the intro still use the upright atlas views.
