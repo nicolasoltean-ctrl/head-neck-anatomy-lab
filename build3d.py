@@ -147,7 +147,7 @@ for cat in CATS:
         it["category"] = cat; items.append(it)
 tpl = (here / "template3d.html").read_text()
 assert tpl.count("/*__PREOP__*/") == 1
-tpl = tpl.replace("/*__PREOP__*/", (here / "preop.js").read_text())
+tpl = tpl.replace("/*__PREOP__*/", (here / "preop.js").read_text() + "\n" + (here / "orkit.js").read_text())
 # training content: surgical walkthroughs (data/procedures/*.json, in PROC_ORDER) and the scope route (data/scope.json)
 PROC_ORDER = ["thyroidectomy", "open-tracheostomy", "thyroid-lobectomy", "superficial-parotidectomy", "submandibular-gland-excision", "selective-neck-dissection", "tonsillectomy"]
 pdir = here / "data" / "procedures"; procs = []

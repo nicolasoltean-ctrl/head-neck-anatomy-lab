@@ -46,7 +46,19 @@
      1.468,
      0.025
     ],
-    "dist": 0.42
+    "dist": 0.42,
+    "theatre": {
+     "angle": [
+      0,
+      1.45
+     ],
+     "dist": 0.33,
+     "target": [
+      0,
+      1.446,
+      0.035
+     ]
+    }
    },
    "action": "General anaesthesia with an endotracheal tube. A bolster between the scapulae extends the neck slightly, the head rests on a ring, and the table is tilted 30 degrees head-up to empty the neck veins. The head is draped free so that it can be turned. No prophylactic antibiotics are needed.",
    "focus": [
@@ -66,6 +78,9 @@
      "ok": "Marked. Placed lower, the scar ends up over the heads of the clavicles once the neck is no longer extended.",
      "bad": {
       "scalpel": "Mark before you cut. With the neck extended, an incision placed by eye tends to sit too low."
+     },
+     "field": {
+      "mark": 1
      }
     },
     {
@@ -83,6 +98,10 @@
      "bad": {
       "monopolar": "Skin is opened with a blade.",
       "scissors": "Skin is opened with a blade."
+     },
+     "field": {
+      "cut": 1,
+      "open": 0.3
      }
     },
     {
@@ -95,7 +114,10 @@
      "target": [
       "Platysma*"
      ],
-     "ok": "Fat and platysma divided. Platysma is often absent in the midline."
+     "ok": "Fat and platysma divided. Platysma is often absent in the midline.",
+     "field": {
+      "open": 0.45
+     }
     }
    ],
    "landmarks": [
@@ -143,7 +165,19 @@
      "vein",
      "bone"
     ],
-    "peel": 1
+    "peel": 1,
+    "theatre": {
+     "angle": [
+      -0.3,
+      1.38
+     ],
+     "dist": 0.28,
+     "target": [
+      0,
+      1.446,
+      0.035
+     ]
+    }
    },
    "action": "A plane is developed just deep to platysma, upwards to the thyroid cartilage and downwards to the sternal notch.",
    "focus": [
@@ -173,7 +207,10 @@
       "Superficial investing cervical fascia*",
       "External jugular vein*"
      ],
-     "ok": "Flaps raised from the thyroid cartilage above to the sternal notch below. The external jugular veins lie out to the sides over the sternocleidomastoids and are not in the field."
+     "ok": "Flaps raised from the thyroid cartilage above to the sternal notch below. The external jugular veins lie out to the sides over the sternocleidomastoids and are not in the field.",
+     "field": {
+      "open": 0.8
+     }
     },
     {
      "do": "Identify the veins that the flap must stay superficial to.",
@@ -192,6 +229,10 @@
      "ok": "The skin flaps are secured to a fixed, self-retaining (Joll's) retractor.",
      "bad": {
       "retractor-hand": "A hand-held retractor would tie up an assistant for the whole case. The flaps are fixed to a self-retaining frame."
+     },
+     "field": {
+      "open": 1,
+      "retractor": 1
      }
     }
    ],
@@ -210,7 +251,14 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      0.2,
+      1.4
+     ],
+     "dist": 0.24
+    }
    },
    "action": "The strap muscles (sternohyoid, sternothyroid, omohyoid) cover the front of the gland. They meet in an avascular midline plane.",
    "focus": [
@@ -261,30 +309,33 @@
       {
        "label": "Sternohyoid muscle",
        "v": [
-        11,
+        17,
         0,
-        2
+        7
        ]
       },
       {
        "label": "Sternothyroid muscle",
        "v": [
-        11,
+        17,
         0,
-        2
+        7
        ]
       },
       {
        "label": "Omohyoid muscle",
        "v": [
-        9,
+        13,
         0,
-        2
+        5
        ]
       }
      ],
      "retract": {
       "min": 7
+     },
+     "field": {
+      "rblade": 1
      }
     }
    ],
@@ -305,11 +356,20 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      0.1,
+      1.42
+     ],
+     "dist": 0.24
+    }
    },
    "ghost": [
     "Sternocleidomastoid muscle",
-    "Omohyoid muscle"
+    "Omohyoid muscle",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle"
    ],
    "action": "The lobe is turned towards the midline. The first important vessel to appear is the middle thyroid vein, stretched tight between the lobe and the great vein beside it.",
    "focus": [
@@ -341,9 +401,15 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -6,
+        -1,
         0,
-        2.5
+        3
+       ],
+       "roll": 55,
+       "pivot": [
+        9,
+        1468,
+        3
        ]
       }
      ],
@@ -411,7 +477,11 @@
    "landmarks": [
     "Lateral to the gland: the carotid sheath with the common carotid artery, internal jugular vein and vagus."
    ],
-   "pearl": "Venous drainage is variable; there may be more than one middle thyroid vein."
+   "pearl": "Venous drainage is variable; there may be more than one middle thyroid vein.",
+   "window": [
+    -0.007,
+    0
+   ]
   },
   {
    "title": "Superior pole and superior thyroid artery",
@@ -425,11 +495,20 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      -0.2,
+      1.42
+     ],
+     "dist": 0.22
+    }
    },
    "ghost": [
     "Sternocleidomastoid muscle",
-    "Omohyoid muscle"
+    "Omohyoid muscle",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle"
    ],
    "action": "The superior thyroid artery, the first branch of the external carotid, runs down over the inferior constrictor to enter the gland just below the tip of the upper pole. The external branch of the superior laryngeal nerve usually lies deep to it, but the relationship is very variable.",
    "focus": [
@@ -459,9 +538,15 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -8,
         -2,
-        6
+        -2,
+        5
+       ],
+       "roll": 60,
+       "pivot": [
+        9,
+        1468,
+        3
        ]
       }
      ]
@@ -518,7 +603,11 @@
    "landmarks": [
     "The internal branch of the superior laryngeal nerve is sensory, enters through the thyrohyoid membrane, and lies above the field."
    ],
-   "pearl": "Stay on the gland at the upper pole."
+   "pearl": "Stay on the gland at the upper pole.",
+   "window": [
+    -0.007,
+    0.009
+   ]
   },
   {
    "title": "Superior parathyroid gland",
@@ -531,7 +620,14 @@
      "viscera",
      "bone"
     ],
-    "peel": 3
+    "peel": 3,
+    "theatre": {
+     "angle": [
+      -0.5,
+      1.45
+     ],
+     "dist": 0.22
+    }
    },
    "ghost": [
     "Internal jugular vein",
@@ -542,7 +638,9 @@
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
-    "Vertebral artery"
+    "Vertebral artery",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle"
    ],
    "action": "With the upper pole delivered forwards, the back of the lobe comes into view. The superior parathyroid lies posteriorly at the level of the upper two-thirds of the lobe, close to the tubercle of Zuckerkandl and about 1 cm above the point where the recurrent laryngeal nerve crosses the inferior thyroid artery.",
    "focus": [
@@ -584,7 +682,11 @@
    "landmarks": [
     "Tubercle of Zuckerkandl: a projection of the lateral edge of the lobe, present in up to 75%, usually lateral to the nerve."
    ],
-   "pearl": "Bleeding makes parathyroids hard to recognise, so keep the field dry."
+   "pearl": "Bleeding makes parathyroids hard to recognise, so keep the field dry.",
+   "window": [
+    -0.012,
+    0.01
+   ]
   },
   {
    "title": "Inferior thyroid veins and inferior parathyroid",
@@ -597,7 +699,14 @@
      "viscera",
      "bone"
     ],
-    "peel": 3
+    "peel": 3,
+    "theatre": {
+     "angle": [
+      -0.55,
+      1.6
+     ],
+     "dist": 0.18
+    }
    },
    "ghost": [
     "Internal jugular vein",
@@ -608,7 +717,10 @@
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
-    "Vertebral artery"
+    "Vertebral artery",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle",
+    "Clavicle*"
    ],
    "action": "The inferior thyroid veins leave the lower pole. Dividing them exposes the trachea and lets the gland be delivered fully out of the wound.",
    "focus": [
@@ -678,7 +790,11 @@
    "landmarks": [
     "The inferior parathyroids descend with the thymus, so their position is far more variable than that of the superior glands."
    ],
-   "pearl": "A parathyroid that is devascularised or comes free is kept in saline, cut into 1 mm cubes and placed in pockets in the sternocleidomastoid."
+   "pearl": "A parathyroid that is devascularised or comes free is kept in saline, cut into 1 mm cubes and placed in pockets in the sternocleidomastoid.",
+   "window": [
+    -0.005,
+    -0.008
+   ]
   },
   {
    "title": "Find the recurrent laryngeal nerve",
@@ -691,7 +807,14 @@
      "viscera",
      "bone"
     ],
-    "peel": 3
+    "peel": 3,
+    "theatre": {
+     "angle": [
+      -0.5,
+      1.45
+     ],
+     "dist": 0.22
+    }
    },
    "action": "The nerve climbs towards the tracheo-oesophageal groove and enters the larynx deep to the inferior constrictor, behind the cricothyroid joint. On the right it comes in from a more lateral direction and is less predictable. It is classically found in Simon's triangle.",
    "focus": [
@@ -783,7 +906,14 @@
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
-    "Vertebral artery"
+    "Vertebral artery",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle",
+    "Clavicle*"
+   ],
+   "window": [
+    -0.008,
+    -0.002
    ]
   },
   {
@@ -797,7 +927,14 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      -0.5,
+      1.45
+     ],
+     "dist": 0.22
+    }
    },
    "ghost": [
     "Sternocleidomastoid muscle",
@@ -814,7 +951,10 @@
     "Inferior thyroid artery",
     "Cricoid cartilage",
     "Thyroid cartilage",
-    "Trachea"
+    "Trachea",
+    "Sternohyoid muscle",
+    "Sternothyroid muscle",
+    "Clavicle*"
    ],
    "action": "The inferior thyroid artery, from the thyrocervical trunk, is the sole arterial supply of all the parathyroids. The posteromedial gland is bound to the cricoid and the first and second tracheal rings by the ligament of Berry; most nerves lie within 3 mm of it.",
    "focus": [
@@ -869,9 +1009,15 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -9,
+        -3,
         0,
-        5
+        6
+       ],
+       "roll": 68,
+       "pivot": [
+        9,
+        1468,
+        3
        ]
       }
      ]
@@ -914,9 +1060,15 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -13,
+        -5,
         -1,
         9
+       ],
+       "roll": 76,
+       "pivot": [
+        9,
+        1468,
+        3
        ]
       }
      ],
@@ -926,7 +1078,11 @@
    "landmarks": [
     "Ligament of Berry: side of the cricoid and the first two tracheal rings."
    ],
-   "pearl": "Ties and sharp dissection only in this area."
+   "pearl": "Ties and sharp dissection only in this area.",
+   "window": [
+    -0.006,
+    0.002
+   ]
   },
   {
    "title": "Divide the isthmus",
@@ -939,10 +1095,19 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      -0.2,
+      1.4
+     ],
+     "dist": 0.23
+    }
    },
    "ghost": [
-    "Thyroid gland"
+    "Thyroid gland",
+    "Sternohyoid muscle*",
+    "Sternothyroid muscle*"
    ],
    "action": "For a lobectomy the isthmus is divided and the lobe removed. For a total thyroidectomy the same steps are repeated on the other side instead.",
    "focus": [
@@ -1004,7 +1169,19 @@
      "viscera",
      "bone"
     ],
-    "peel": 2
+    "peel": 2,
+    "theatre": {
+     "angle": [
+      0,
+      1.38
+     ],
+     "dist": 0.32,
+     "target": [
+      0,
+      1.446,
+      0.035
+     ]
+    }
    },
    "ghost": [
     "Sternocleidomastoid muscle",
@@ -1068,7 +1245,14 @@
       "needle"
      ],
      "target": null,
-     "ok": "Strap muscles approximated for 70% of their length; platysma with interrupted absorbable 3/0; subcuticular absorbable monofilament to skin; a light dressing, so that a haematoma is not hidden."
+     "ok": "Strap muscles approximated for 70% of their length; platysma with interrupted absorbable 3/0; subcuticular absorbable monofilament to skin; a light dressing, so that a haematoma is not hidden.",
+     "field": {
+      "open": 0,
+      "shut": 1,
+      "retractor": 0,
+      "dressing": 1,
+      "rblade": 0
+     }
     }
    ],
    "landmarks": [],

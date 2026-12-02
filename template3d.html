@@ -321,7 +321,7 @@ body.theatre.preop-on .panel, body.theatre.preop-on .stage .views { display: non
 .theatre-bar { position: absolute; left: 14px; top: max(12px, env(safe-area-inset-top, 0px)); display: none; gap: 8px; align-items: center; z-index: 4; }
 body.theatre .theatre-bar { display: flex; }
 .theatre-bar .btn { padding: 6px 14px; font-size: 13px; }
-.theatre-bar span { font-family: var(--font-display); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: var(--fg-2); margin-left: 8px; }
+.theatre-bar span { font-family: var(--font-display); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: var(--fg-2); margin-left: 4px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg-2) 86%, transparent); }
 @media (max-width: 560px) { .theatre-bar span { display: none; } }
 .preop { position: absolute; inset: 0; z-index: 3; touch-action: none; cursor: grab; overflow: hidden; }
 .preop[hidden], .preop [hidden] { display: none; }
@@ -571,6 +571,7 @@ function updateCamera() {
   const { theta, phi, dist, target } = orbit;
   const sp = Math.sin(phi);
   camera.position.set(target.x + dist * sp * Math.sin(theta), target.y + dist * Math.cos(phi), target.z + dist * sp * Math.cos(theta));
+  const lie = theatre.posed ? Math.min(Math.PI / 2, Math.abs(theta)) : 0; camera.up.set(0, Math.cos(lie), Math.sin(lie)); // in theatre the patient lies down: from the side, anterior is up
   camera.lookAt(target);
   needsRender = true;
 }
@@ -605,7 +606,7 @@ canvas.addEventListener('pointermove', e => {
     if (!drag.moved) return;
     if (drag.tissue) { tissueMove(e, drag.tissue); return; }
     if (state.mode === 'scope') { scope.yaw = Math.max(-1.0, Math.min(1.0, scope.yaw - dx * 0.005)); scope.pitch = Math.max(-1.0, Math.min(1.0, scope.pitch + dy * 0.005)); scopeUpdate(); }
-    else if (drag.pan) { pan(dx, dy); } else { orbit.theta -= dx * 0.008; orbit.phi = Math.min(Math.PI - 0.05, Math.max(0.05, orbit.phi - dy * 0.008)); updateCamera(); }
+    else if (drag.pan) { pan(dx, dy); } else { orbit.theta -= dx * 0.008; orbit.phi = Math.min(Math.PI - 0.05, Math.max(0.05, orbit.phi - dy * 0.008)); if (theatre.posed) { orbit.theta = Math.max(-1.75, Math.min(1.75, orbit.theta)); orbit.phi = Math.max(0.35, Math.min(2.5, orbit.phi)); } updateCamera(); }
     return;
   }
   hover(e);
@@ -711,6 +712,7 @@ async function loadSystem(sys) {
       if (performance.now() - tick > 7) { await new Promise(r => setTimeout(r, 0)); tick = performance.now(); } // hand the frame back every few milliseconds
     }
     if (sys === 'skin') weldSkin();
+    if (theatre.posed) meshes.forEach(m => { if (m.userData.system === sys) poseAtlasMesh(m); });
     loaded.add(sys); loading.delete(sys); applyVisibility(); updateCounts();
     if (![...loading.keys()].length) setLoad(null);
   })();
@@ -742,7 +744,7 @@ function applyVisibility() {
     else if (iso) { mat = ghosts[u.system]; u.ghosted = true; }
     else if (pg) { mat = pieceGhosts[u.system]; u.ghosted = true; }
     else mat = materials[u.system];
-    m.visible = true; m.material = mat;
+    m.visible = true; m.material = theatre.posed && u.system === 'skin' ? offMat : mat;
     if (!(peeled || iso || pg)) pickables.push(m); // ghosted pieces are click-through
   });
   needsRender = true;
@@ -760,7 +762,7 @@ function castAt(e) {
   const hits = ray.intersectObjects(pickables, false);
   if (!hits.length) return null;
   // honour the clipping plane: skip hits on the clipped side
-  for (const h of hits) { if (!clipPlane || clipPlane.distanceToPoint(h.point) >= 0) { castAt.hit = h; return h.object; } }
+  for (const h of hits) { if ((!clipPlane || clipPlane.distanceToPoint(h.point) >= 0) && visibleThroughSkin(h)) { castAt.hit = h; return h.object; } }
   return null;
 }
 let hoverT = 0;
@@ -987,7 +989,7 @@ const surgIds = (spec, side) => spec.endsWith('*') ? idsOfLabel(bare(spec), 'bot
 function frameIds(ids, from, minDist) {
   const box = new THREE.Box3(); let any = false;
   for (const id of ids) { const m = meshes.get(id); if (m && m.geometry.boundingSphere) { const bs = m.geometry.boundingSphere; box.expandByPoint(bs.center.clone().addScalar(-bs.radius)); box.expandByPoint(bs.center.clone().addScalar(bs.radius)); any = true; } }
-  const [t, p] = SURG_VIEWS[from] || SURG_VIEWS.front; orbit.theta = t; orbit.phi = p;
+  const [t, p] = SURG_VIEWS[from] || SURG_VIEWS.front; orbit.theta = theatre.posed ? Math.max(-1.45, Math.min(1.45, t)) : t; orbit.phi = p;
   if (any) { orbit.target.copy(box.getCenter(new THREE.Vector3())); orbit.dist = Math.min(radius * 3.4, clampDist(Math.max(box.getSize(new THREE.Vector3()).length() * 1.5, minDist || radius * 0.95))); }
   else { orbit.target.copy(center); orbit.dist = radius * 3.4; }
   settleTok++; updateCamera();
@@ -1002,7 +1004,7 @@ function surgLayers(animate) { // what has been divided, retracted or removed so
   ghostIds.clear(); for (const lab of ghost) surgIds(lab, side).forEach(id => { if (!hiddenIds.has(id)) ghostIds.add(id); });
   const poses = new Map(); // finished tasks can move structures aside (retracted, rotated): the latest pose of each wins
   P.steps.forEach((s, k) => { if (k > last) return; (s.tasks || []).forEach((t, j) => { if ((k < last || j < surg.t || surg.i > last) && !surg.acts.some(a => a.kind === 'retract' && a.k === k && a.j === j)) (t.pose || []).forEach(q => poses.set(q.label, q)); }); });
-  tissuePoses([...poses.values()].map(q => ({ ids: surgIds(q.label, side), v: q.v.map(x => x / 1000), sign: side === 'r' ? -1 : 1 })), !animate);
+  tissuePoses([...poses.values()].map(q => ({ ids: surgIds(q.label, side), v: q.v.map(x => x / 1000), roll: (q.roll || 0) * Math.PI / 180, pivot: q.pivot && q.pivot.map(x => x / 1000), sign: side === 'r' ? -1 : 1 })), !animate);
 }
 function surgApply() {
   const P = surg.proc; if (!P) { renderSurgery(); return; }
@@ -1022,12 +1024,16 @@ function surgPaint(still) { // still: keep the camera where it is
   for (const r of (st.risk || [])) if (!r.label.startsWith('card:')) risk.push(...surgIds(r.label, side));
   const hold = (surg.check && !surg.check.done) || !!simTask(); // while something is still to be found or done, colour does not give it away
   sel.clear(); riskIds.clear(); state.selected = null; state.pop = null;
-  if (!hold) { focus.forEach(id => sel.add(id)); risk.forEach(id => riskIds.add(id)); const L = labelsNamed(bare((st.focus || [''])[0]))[0]; state.selected = L ? L.key : null; }
-  applyVisibility(); theatreEyes(); updateCounts(); renderMods(); renderDetail();
+  if (!hold && surg.i < P.steps.length) { focus.forEach(id => sel.add(id)); risk.forEach(id => riskIds.add(id)); const L = labelsNamed(bare((st.focus || [''])[0]))[0]; state.selected = L ? L.key : null; }
+  applyVisibility(); updateCounts(); renderMods(); renderDetail();
   if (!still) { // long vessels and muscles would pull the view out: frame on the compact structures of the step when there are any
     const all = [...focus, ...risk], near = all.filter(id => { const m = meshes.get(id); return m && m.geometry.boundingSphere && m.geometry.boundingSphere.radius < 0.04; });
     frameIds(P.sim && near.length ? near : all, st.view.from, P.sim ? 0.085 : undefined);
-    if (st.view.dist) { orbit.target.set(...st.view.target); orbit.dist = st.view.dist * Math.max(1, 0.95 / camera.aspect); updateCamera(); } } // a step may fix its own framing (further back on a tall screen)
+    const V = theatre.posed ? Object.assign({}, st.view, st.view.theatre || {}) : st.view; // a step may fix its own framing, and its own in theatre
+    if (V.angle) { orbit.theta = V.angle[0]; orbit.phi = V.angle[1]; }
+    if (V.target) orbit.target.copy(theatrePoint(new THREE.Vector3(...V.target)));
+    if (V.dist) orbit.dist = V.dist * Math.max(1, 0.95 / camera.aspect); // further back on a tall screen
+    if (V.angle || V.target || V.dist) updateCamera(); }
   renderSurgery();
 }
 function surgAnswer(key) {
@@ -1219,7 +1225,8 @@ function tissueClearAll() { physReset(true); tissue.poses = []; for (const r of 
 function tissuePoses(list, instant) { // list: [{ids, v:[x,y,z] metres}]; each piece moves by v at full weight in the free part
   const want = new Map();
   for (const p of list) for (const id of p.ids) { const m = meshes.get(id); if (!m || !SOFT_SYS.has(m.userData.system)) continue; const r = tRec(m), s = m.userData.side === 'r' ? -1 : (m.userData.side === 'l' ? 1 : p.sign || 1), t = new Float32Array(r.n * 3);
-    for (let i = 0; i < r.n; i++) { const w = r.pin[i]; t[i * 3] = p.v[0] * s * w; t[i * 3 + 1] = p.v[1] * w; t[i * 3 + 2] = p.v[2] * w; } want.set(id, t); }
+    const pv = p.pivot && theatrePoint(new THREE.Vector3(p.pivot[0] * (p.sign || s), p.pivot[1], p.pivot[2])), ang = -(p.sign || s) * (p.roll || 0), co = Math.cos(ang), si = Math.sin(ang); // roll: about the long axis, turning the front of a lobe towards the midline
+    for (let i = 0; i < r.n; i++) { const w = r.pin[i]; let rx = 0, rz = 0; if (pv && p.roll) { const x = r.rest[i * 3] - pv.x, z = r.rest[i * 3 + 2] - pv.z; rx = x * co + z * si - x; rz = -x * si + z * co - z; } t[i * 3] = (p.v[0] * s + rx) * w; t[i * 3 + 1] = p.v[1] * w; t[i * 3 + 2] = (p.v[2] + rz) * w; } want.set(id, t); }
   const from = [...tissue.recs.values()].map(r => ({ r, b: r.base.slice(), t: want.get(r.id) || new Float32Array(r.n * 3) }));
   tissue.binds.clear();
   const step = e => from.forEach(({ r, b, t }) => { for (let k = 0; k < b.length; k++) r.base[k] = b[k] + (t[k] - b[k]) * e; });
@@ -1740,7 +1747,8 @@ document.addEventListener('keydown', e => {
 function frame() {
   requestAnimationFrame(frame);
   if (state.spin) { orbit.theta += 0.004; updateCamera(); }
-  if (needsRender && !preop.on) { renderer.render(scene, activeCam()); needsRender = false; }
+  opTick();
+  if (needsRender && !preop.on) { if (operating()) renderOperating(); else renderer.render(scene, activeCam()); needsRender = false; }
 }
 
 /* ---------- Opening screen ----------

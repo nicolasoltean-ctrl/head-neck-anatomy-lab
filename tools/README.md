@@ -78,12 +78,29 @@ case result.
 The Surgery menu shows only procedures without `"hidden": true`. Since 2026-12-02 only the thyroidectomy is shown (the focus for
 now); the other six are parked with that flag. With one open procedure the menu is its step list (click a step to start there).
 
-## Theatre and the positioning intro (preop.js)
+## Theatre and the positioning intro (preop.js, orkit.js)
 
-`preop.js` (inlined by build3d.py at `/*__PREOP__*/`) opens a simulation case full-window and plays a step's `"intro"`:
-`{"beats": [{"anim", "text"}], "done", "begin"}`. Animations are named in `PRE_ANIM` (intubate, bolster, ring, tilt, drape,
-noabx); each sets a state object from its progress u, so any moment can be shown (`preop.i`, `preop.u`, `preopRender()` - use that
-to test in the preview, whose hidden pane throttles frames). The patient is the atlas skin sculpted smooth (the splash's
-`sculptGeometry`) plus a procedural trunk and limbs, laid on a table; neck extension, head turn, bolster lift and breathing are
-vertex-shader deformations shared by every patient material. Table, bolster, ring, tube, mask, drapes are procedural and
-schematic; airway and neck veins are the atlas meshes. Steps after the intro still use the upright atlas views.
+`preop.js` and `orkit.js` (both inlined by build3d.py at `/*__PREOP__*/`) open a simulation case full-window, play a step's
+`"intro"`, and then show the operation on the same draped patient on the table.
+`"intro"`: `{"beats": [{"anim", "text"}], "done", "begin"}`. Animations are named in `PRE_ANIM` (intubate, bolster, ring, tilt,
+drape, noabx); each sets a state object from its progress u, so any moment can be shown (`preop.i`, `preop.u`, `preopRender()` -
+use that to test in the preview, whose hidden pane throttles frames). The patient is the atlas skin sculpted smooth plus a
+procedural trunk and limbs; neck extension, head turn, bolster lift and breathing are vertex-shader deformations shared by every
+patient material. `orkit.js` holds the equipment (table, bolster, head ring, nerve-monitoring tube, mask and circuit,
+monitoring, positioning aids, lights, retractors, carts). Its header comment says which dimensions come from the sources and
+which are assumed; the sourcing report is kept locally in `reports/` (not in the repository). Nothing is faculty-reviewed.
+
+Operating view (after the intro): the preop scene is drawn first through a camera matched to the atlas camera, then the atlas
+over it with the same depth buffer. Atlas meshes are re-posed on the CPU to the same neck extension (`theatreAnatomy`, which
+puts the smoothed skin normals back on leaving). The wound is cut in the skin shader (`woundShape`); a closed bowl under it
+(`woundBowl`) stops views passing through the patient, and the drape is stuck to the skin round its window (`WIN`).
+
+Case fields used only in theatre:
+- task `field`: `{mark, cut, open 0..1, shut, retractor, rblade, dressing}`, cumulative.
+- step `window`: `[dx, dy]` metres, where this step's retractors have drawn the opening.
+- step `view.theatre`: `{angle: [theta, phi], dist, target}` overriding the step's framing.
+- task `pose` may also carry `roll` (degrees) and `pivot` (mm).
+
+When changing a window or a view, check targets by screen pixels as well as by playthrough: `visibleThroughSkin` is lenient, so
+a target can be clickable while hidden under the skin. Highlight the target (`sel`), call `renderOperating()`, and compare
+`gl.readPixels` with an unhighlighted frame.
