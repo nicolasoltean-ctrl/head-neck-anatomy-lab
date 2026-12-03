@@ -2477,5 +2477,51 @@
       "x": 690,
       "y": 280
     }
+  },
+  {
+    "id": "thyroid-venous-plexus",
+    "name": "Thyroid venous plexus",
+    "category": "vein",
+    "group": "Thyroid & vertebral",
+    "function": "Network of thin-walled veins on the capsule of the thyroid gland that gathers into the superior, middle and inferior thyroid veins.",
+    "details": [
+      {
+        "label": "Drains into",
+        "value": "Superior and middle thyroid veins to the internal jugular vein; inferior thyroid veins to the brachiocephalic veins"
+      },
+      {
+        "label": "Relations",
+        "value": "On the surface of the lobes and isthmus, deep to the pretracheal fascia"
+      }
+    ],
+    "pearl": "These veins tear when the gland is grasped; the lobe is turned with gentle digital retraction.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "superior-vena-cava",
+    "name": "Superior vena cava",
+    "category": "vein",
+    "group": "Thyroid & vertebral",
+    "function": "Returns blood from the head, neck, upper limbs and thoracic wall to the right atrium.",
+    "details": [
+      {
+        "label": "Formed by",
+        "value": "Union of the two brachiocephalic veins behind the first right costal cartilage"
+      },
+      {
+        "label": "Receives",
+        "value": "The azygos vein before entering the right atrium"
+      }
+    ],
+    "pearl": "Compression by a large retrosternal goitre or mediastinal tumour causes facial swelling and distended neck veins; Pemberton's sign brings it out on raising the arms.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
   }
 ]

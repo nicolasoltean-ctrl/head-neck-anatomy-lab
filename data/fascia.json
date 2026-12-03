@@ -1,0 +1,187 @@
+[
+  {
+    "id": "investing-layer-of-deep-cervical-fascia",
+    "name": "Superficial (investing) layer of deep cervical fascia",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "Outermost layer of deep cervical fascia, encircling the whole neck deep to platysma and splitting to enclose sternocleidomastoid and trapezius; it roofs the anterior and posterior triangles.",
+    "details": [
+      {
+        "label": "Origin",
+        "value": "Above: superior nuchal line, mastoid process, zygomatic arch, lower border of the mandible and hyoid bone; behind: nuchal ligament and cervical spinous processes"
+      },
+      {
+        "label": "Insertion",
+        "value": "Below: manubrium, clavicle, acromion and spine of scapula; above the manubrium it splits to enclose the suprasternal space (of Burns)"
+      },
+      {
+        "label": "Innervation",
+        "value": "Pierced by the cutaneous branches of the cervical plexus at the posterior border of sternocleidomastoid"
+      },
+      {
+        "label": "Blood supply",
+        "value": "External and anterior jugular veins run on or pierce it"
+      },
+      {
+        "label": "Action",
+        "value": "Encloses and compartmentalizes the neck; limits the superficial spread of infection"
+      },
+      {
+        "label": "Relations",
+        "value": "Splits to enclose sternocleidomastoid and trapezius and the submandibular and parotid glands (parotid and masseteric fascia); the pretracheal layer, carotid sheath and prevertebral layer lie deep to it"
+      }
+    ],
+    "pearl": "The accessory nerve crosses the posterior triangle just deep to this layer, so it is at risk in lymph node biopsy; the external jugular vein pierces the fascia above the clavicle and is held open there, permitting air embolism if cut.",
+    "depth": "superficial",
+    "marker": {
+      "x": 600,
+      "y": 700
+    }
+  },
+  {
+    "id": "infrahyoid-fascia",
+    "name": "Infrahyoid (muscular) fascia",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "Layer of deep cervical fascia wrapping the strap muscles (sternohyoid, sternothyroid, thyrohyoid and omohyoid); Netter shows it as pretracheal fascia over the infrahyoid muscles.",
+    "details": [
+      {
+        "label": "Attachments",
+        "value": "Hyoid bone and thyroid cartilage above to the back of the sternum and clavicle below"
+      },
+      {
+        "label": "Relations",
+        "value": "Investing layer and anterior jugular veins in front; pretracheal (visceral) fascia and thyroid gland behind; ansa cervicalis branches enter the muscles from the side"
+      },
+      {
+        "label": "Midline",
+        "value": "Meets the investing layer between the two sides as the linea alba cervicalis"
+      }
+    ],
+    "pearl": "If the straps must be divided for a large goitre, dividing them high spares most of their ansa cervicalis supply, which enters low and from the side.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "linea-alba-cervicalis",
+    "name": "Linea alba cervicalis",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "Midline raphe where the investing layer and the infrahyoid fascia of the two sides fuse between the strap muscles.",
+    "details": [
+      {
+        "label": "Course",
+        "value": "From the hyoid towards the sternum, widening below into the suprasternal space (of Burns)"
+      },
+      {
+        "label": "Relations",
+        "value": "Anterior jugular veins on either side; small veins may cross it low down; thyroid isthmus and trachea deep to it"
+      }
+    ],
+    "pearl": "A nearly bloodless plane: opening it is the standard route to the thyroid and the trachea.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "pretracheal-fascia",
+    "name": "Pretracheal (visceral) fascia",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "Visceral layer of deep cervical fascia that encloses the thyroid gland, parathyroids, trachea and oesophagus; around the thyroid it is the false (surgical) capsule.",
+    "details": [
+      {
+        "label": "Extent",
+        "value": "Hyoid bone and thyroid cartilage above to the fibrous pericardium below"
+      },
+      {
+        "label": "Continuity",
+        "value": "Continuous behind with the buccopharyngeal fascia and blends at the sides with the carotid sheaths"
+      },
+      {
+        "label": "Thickenings",
+        "value": "Ligament of Berry, binding each lobe to the cricoid and the first tracheal rings"
+      }
+    ],
+    "pearl": "The gland rises on swallowing because this fascia binds it to the larynx and trachea. Capsular dissection means working between the fascia and the true capsule.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "buccopharyngeal-fascia",
+    "name": "Buccopharyngeal fascia",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "The back of the visceral fascia, coating the pharynx and oesophagus.",
+    "details": [
+      {
+        "label": "Extent",
+        "value": "From the skull base down into the mediastinum"
+      },
+      {
+        "label": "Relations",
+        "value": "Retropharyngeal space, alar fascia and prevertebral fascia behind it; recurrent laryngeal nerves in the tracheo-oesophageal grooves in front of its lateral reflections"
+      }
+    ],
+    "pearl": "Infection behind it can track from the pharynx into the mediastinum.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "carotid-sheath",
+    "name": "Carotid sheath",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "Sleeve of fascia around the common (higher up, internal) carotid artery, internal jugular vein and vagus nerve, with contributions from all three layers of deep cervical fascia.",
+    "details": [
+      {
+        "label": "Contents",
+        "value": "Artery medially, vein laterally, vagus nerve between and behind them"
+      },
+      {
+        "label": "Relations",
+        "value": "Ansa cervicalis on its front wall; sympathetic trunk behind it; thyroid lobe in front and medially"
+      }
+    ],
+    "pearl": "In thyroidectomy the middle thyroid vein is divided first so that it does not tear off the jugular vein; the sheath is then drawn laterally to open Simon's triangle for the recurrent laryngeal nerve.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  },
+  {
+    "id": "prevertebral-fascia",
+    "name": "Prevertebral fascia",
+    "category": "fascia",
+    "group": "Deep cervical fascia",
+    "function": "The deepest layer of deep cervical fascia, covering the vertebral column and the prevertebral, scalene and deep back muscles.",
+    "details": [
+      {
+        "label": "Extent",
+        "value": "Skull base to the thorax; prolonged over the brachial plexus and subclavian artery as the axillary sheath"
+      },
+      {
+        "label": "Covers",
+        "value": "Longus colli and capitis and the scalenes; the phrenic nerve runs on scalenus anterior deep to it"
+      }
+    ],
+    "pearl": "It is the floor behind the thyroid bed: as long as it is not breached, the phrenic nerve and brachial plexus are out of harm's way.",
+    "depth": "deep",
+    "marker": {
+      "x": 500,
+      "y": 500
+    }
+  }
+]

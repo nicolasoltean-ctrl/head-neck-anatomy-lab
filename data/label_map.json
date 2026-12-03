@@ -70,7 +70,6 @@
   "Longissimus colli muscle": "longissimus-cervicis",
   "Multifidus colli muscle": "multifidus-cervicis",
   "Spinalis colli muscle": "spinalis-cervicis",
-  "Superficial investing cervical fascia": "investing-layer-of-deep-cervical-fascia",
   "Superficial layer of temporal fascia": "temporal-fascia",
   "Splenius colli muscle": "splenius-cervicis",
   "Descending part of trapezius muscle": "trapezius"
@@ -157,7 +156,10 @@
   "Posterior superior alveolar artery": "posterior-superior-alveolar-artery",
   "Middle superior alveolar artery": "infraorbital-artery",
   "Ascending palatine artery": "ascending-palatine-artery",
-  "Superior thyroid artery": "superior-thyroid-artery"
+  "Superior thyroid artery": "superior-thyroid-artery",
+  "Superior laryngeal artery": "superior-laryngeal-and-cricothyroid-arteries",
+  "Cricothyroid artery": "superior-laryngeal-and-cricothyroid-arteries",
+  "Infrahyoid artery": "superior-laryngeal-and-cricothyroid-arteries"
  },
  "vein": {
   "Anterior division of retromandibular vein": "anterior-division-of-retromandibular-vein",
@@ -168,7 +170,12 @@
   "Inferior ophthalmic vein": "inferior-ophthalmic-vein",
   "Transverse sinus": "transverse-sinus",
   "Sigmoid sinus": "sigmoid-sinus",
-  "Maxillary veins": "maxillary-vein"
+  "Maxillary veins": "maxillary-vein",
+  "Brachiocephalic vein": "brachiocephalic-veins",
+  "Jugular venous arch": "anterior-jugular-vein",
+  "Thyroid venous plexus": "thyroid-venous-plexus",
+  "Superior vena cava": "superior-vena-cava",
+  "Superior laryngeal vein": "superior-laryngeal-vein"
  },
  "viscera": {
   "(Accessory parotid gland)": "parotid-gland",
@@ -344,5 +351,14 @@
   "Vestibular nuclei": "vestibular-nuclei",
   "White matter of telencephalon": "cerebral-white-matter",
   "Wing of central lobule": "central-lobule"
+ },
+ "fascia": {
+  "Superficial investing cervical fascia": "investing-layer-of-deep-cervical-fascia",
+  "Infrahyoid fascia": "infrahyoid-fascia",
+  "Linea alba cervicalis": "linea-alba-cervicalis",
+  "Pretracheal fascia": "pretracheal-fascia",
+  "Buccopharyngeal fascia": "buccopharyngeal-fascia",
+  "Carotid sheath": "carotid-sheath",
+  "Prevertebral fascia": "prevertebral-fascia"
  }
 }

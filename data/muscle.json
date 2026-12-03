@@ -4695,44 +4695,5 @@
       "x": 545,
       "y": 222
     }
-  },
-  {
-    "id": "investing-layer-of-deep-cervical-fascia",
-    "name": "Superficial (investing) layer of deep cervical fascia",
-    "category": "muscle",
-    "group": "Neck",
-    "function": "Outermost layer of deep cervical fascia, encircling the whole neck deep to platysma and splitting to enclose sternocleidomastoid and trapezius; it roofs the anterior and posterior triangles.",
-    "details": [
-      {
-        "label": "Origin",
-        "value": "Above: superior nuchal line, mastoid process, zygomatic arch, lower border of the mandible and hyoid bone; behind: nuchal ligament and cervical spinous processes"
-      },
-      {
-        "label": "Insertion",
-        "value": "Below: manubrium, clavicle, acromion and spine of scapula; above the manubrium it splits to enclose the suprasternal space (of Burns)"
-      },
-      {
-        "label": "Innervation",
-        "value": "Pierced by the cutaneous branches of the cervical plexus at the posterior border of sternocleidomastoid"
-      },
-      {
-        "label": "Blood supply",
-        "value": "External and anterior jugular veins run on or pierce it"
-      },
-      {
-        "label": "Action",
-        "value": "Encloses and compartmentalizes the neck; limits the superficial spread of infection"
-      },
-      {
-        "label": "Relations",
-        "value": "Splits to enclose sternocleidomastoid and trapezius and the submandibular and parotid glands (parotid and masseteric fascia); the pretracheal layer, carotid sheath and prevertebral layer lie deep to it"
-      }
-    ],
-    "pearl": "The accessory nerve crosses the posterior triangle just deep to this layer, so it is at risk in lymph node biopsy; the external jugular vein pierces the fascia above the clavicle and is held open there, permitting air embolism if cut.",
-    "depth": "superficial",
-    "marker": {
-      "x": 600,
-      "y": 700
-    }
   }
 ]

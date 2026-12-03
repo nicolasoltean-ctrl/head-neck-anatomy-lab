@@ -10,13 +10,14 @@ Outputs:
   packs/<system>.pack  - concatenated meshes per system (published alongside the page)
   docs/index.html + docs/packs/  - standalone copy, published by GitHub Pages from the docs/ folder
 """
+import hashlib
 import json, sys, pathlib, re, difflib, shutil
 here = pathlib.Path(__file__).parent
 mesh_dir = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent / "meshes"
 man = json.load(open(mesh_dir / "manifest.json"))["meshes"]
 
 # ---------------- cards ----------------
-CATS = [c for c in ["bone", "muscle", "nerve", "lymph", "artery", "vein", "viscera", "cns"] if (here / "data" / f"{c}.json").exists()]
+CATS = [c for c in ["bone", "muscle", "fascia", "nerve", "lymph", "artery", "vein", "viscera", "cns"] if (here / "data" / f"{c}.json").exists()]
 cards = []
 for cat in CATS:
     for it in json.load(open(here / "data" / f"{cat}.json")):
@@ -99,7 +100,7 @@ def match_label_auto(label, system):
 # ---------------- pack ----------------
 packs_dir = here / "packs"; packs_dir.mkdir(exist_ok=True)
 for old in packs_dir.glob("*.pack"): old.unlink()
-systems = ["skin", "muscle", "bone", "artery", "vein", "nerve", "lymph", "viscera", "cns"]
+systems = ["skin", "muscle", "fascia", "bone", "artery", "vein", "nerve", "lymph", "viscera", "cns"]
 manifest = {"packs": {}, "center": None, "radius": None, "extent": None}
 matched = 0; labels_seen = {}
 for sysname in systems:
@@ -115,9 +116,9 @@ for sysname in systems:
             card = match_label(m["label"], sysname); labels_seen[(sysname, m["label"])] = card
             if card: matched += 1
         group = card_by_id[card]["group"] if card else ""
-        recs.append({"id": m["id"], "label": m["label"], "side": m["side"], "tier": m["tier"], "off": off, "len": len(data), "tris": m["tris"], "card": card, "group": group, "bbox": m["bbox"], **({"auth": 1} if m.get("authored") == "drawn" else {}), **({"parent": parents[(sysname, m["label"])]} if (sysname, m["label"]) in parents else {})})
+        recs.append({"id": m["id"], "label": m["label"], "side": m["side"], "tier": m["tier"], "off": off, "len": len(data), "tris": m["tris"], "card": card, "group": group, "bbox": m["bbox"], **({"auth": 1} if m.get("authored") == "drawn" else {}), **{k: m[k] for k in ("mat", "on") if m.get(k)}, **({"parent": parents[(sysname, m["label"])]} if (sysname, m["label"]) in parents else {})})
     (packs_dir / f"{sysname}.pack").write_bytes(out)
-    manifest["packs"][sysname] = {"file": f"packs/{sysname}.pack", "bytes": len(out), "meshes": recs}
+    manifest["packs"][sysname] = {"file": f"packs/{sysname}.pack", "bytes": len(out), "v": hashlib.sha1(out).hexdigest()[:10], "meshes": recs} # v: so a browser never reads a new index against an old cached pack
     print(f"{sysname}: {len(recs)} meshes, {len(out)//1024} KB")
 # model frame from skin + bone
 boxes = [m["bbox"] for m in man if m["system"] in ("skin", "bone")]

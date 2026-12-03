@@ -46,23 +46,35 @@ clickable in its step's view: check with a scripted playthrough in the preview. 
 Cases are adapted, in our own words, from the Open Access Atlas of Otolaryngology, Head & Neck Operative Surgery
 (CC BY-NC 3.0: attribution required, non-commercial use only).
 
-## Authored structures and tissue (2026-11)
+## Authored structures and tissue (2026-11, rebuilt 2026-12)
 
-`tools/author_structures.py` (run with Blender's Python for numpy, after `split_branches.py`, before `build3d.py`; pass `--extra DIR`
-with oesophagus.bin and thymus-lobe-l/r.bin exported by `export_meshes.py` from objects "Oesophagus", "Left lobe of thymus", "Right
-lobe of thymus") adds what thyroid surgery needs and Z-Anatomy lacks: recurrent laryngeal nerve (right one loops under the subclavian
-artery), superior laryngeal nerve with internal and external branches, superior thyroid artery, middle and inferior thyroid veins,
-the inferior thyroid artery's course behind the carotid sheath with branches, ligament of Berry, tubercle of Zuckerkandl; and splits
-the one-piece gland into right lobe, left lobe, isthmus and pyramidal lobe. Drawn pieces carry `"authored": "drawn"` (the card says
-"Schematic"). Waypoints are millimetres placed against the model's own vessels, cartilages and airway: check new routes by viewing
-from behind and from the side. Note the source places the gland and parathyroids higher than the airway would suggest, and its
-carotid sheath hugs the trachea, so everything is fitted to those as they are.
+`tools/author_structures.py` (any Python with numpy, e.g. Blender's; run from the project root after `split_branches.py` and before
+`build3d.py`; pass `--extra DIR` with oesophagus.bin and thymus-lobe-l/r.bin exported by `export_meshes.py` from objects
+"Oesophagus", "Left lobe of thymus", "Right lobe of thymus") adds what thyroid surgery needs and Z-Anatomy lacks or gets wrong:
+
+- a full-sized thyroid (lobes, isthmus, pyramidal lobe, tubercles of Zuckerkandl, ligaments of Berry) and four parathyroids, lofted
+  around the model's airway (`tools/thyroid_field.py`; the source gland was a thin shell with no room around it);
+- room for it: strap muscles carried forward, carotid sheath contents sideways, scalenus anterior and some nodes moved with them;
+- thyroid arteries and veins, the venous plexus, anterior jugular veins and arch, brachiocephalic veins and SVC, laryngeal nerves,
+  ansa cervicalis, phrenic nerve, prelaryngeal node;
+- the fascial planes as sheets, in their own "fascia" system (cards in `data/fascia.json`; colours in `FASCIA_LOOK`).
+
+Re-runnable: untouched copies of reshaped meshes stay in `meshes/pristine/` (do not delete them). Drawn pieces carry
+`"authored": "drawn"` (the card says "Schematic"). Courses and relations follow Netter 7e plates 33-34 and 87-89 and the atlas
+chapter; millimetres are not measurements, so check new routes from the front, back and side.
+
+Mesh records may carry `mat` (`thyroid`, `parathyroid`, `ligament`, `fascia`: the special materials, `TISSUE` in template3d.html)
+and `on` (the id of the structure it is stuck to: it follows only that parent when pulled or posed, and is hidden with it).
+`build3d.py` adds a content hash (`v`) per pack to the manifest, and the viewer asks for `pack?v=hash`, so a cached old pack is
+never read against a new manifest.
 
 Tissue is always soft (Explore and Surgery): dragging a muscle, vessel, nerve or organ pulls it, in proportion to its length, and it
 springs back on release; drag empty space, bone or skin, or hold Alt/Option, to orbit. Muscles, vessels and nerves stay held at their
 ends (`tRec` pins), vessels, nerves, nodes and small glands touching a pulled piece follow it over 5 mm, the gland's parts carry
 each other, bone/cartilage/skin/brain are rigid. Procedure tasks can carry `"pose": [{"label", "v": [lateral,
-up, anterior] mm}]`; finished tasks move those structures (the latest pose per label wins).
+up, anterior] mm}]`; finished tasks move those structures (the latest pose per label wins). A step may carry its own `pose`,
+applied as it opens. A task's `free` lists `on` pieces dissected off their parent, which then stay put while it is moved further
+(the parathyroids left behind on their supply).
 
 ## Instrument physics (simulation cases)
 

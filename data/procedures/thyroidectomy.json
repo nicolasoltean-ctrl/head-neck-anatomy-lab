@@ -37,8 +37,13 @@
     "systems": [
      "skin",
      "muscle",
+     "fascia",
+     "bone",
+     "artery",
      "vein",
-     "bone"
+     "nerve",
+     "lymph",
+     "viscera"
     ],
     "peel": 0,
     "target": [
@@ -162,8 +167,13 @@
     "from": "front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
+     "artery",
      "vein",
-     "bone"
+     "nerve",
+     "lymph",
+     "viscera"
     ],
     "peel": 1,
     "theatre": {
@@ -204,8 +214,8 @@
      ],
      "hide": [
       "Platysma*",
-      "Superficial investing cervical fascia*",
-      "External jugular vein*"
+      "External jugular vein*",
+      "Submental nodes*"
      ],
      "ok": "Flaps raised from the thyroid cartilage above to the sternal notch below. The external jugular veins lie out to the sides over the sternocleidomastoids and are not in the field.",
      "field": {
@@ -247,11 +257,15 @@
     "from": "front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
+     "artery",
      "vein",
-     "viscera",
-     "bone"
+     "nerve",
+     "lymph",
+     "viscera"
     ],
-    "peel": 2,
+    "peel": 1,
     "theatre": {
      "angle": [
       0.2,
@@ -280,13 +294,18 @@
       "scissors"
      ],
      "target": [
-      "Sternohyoid muscle*",
-      "Sternothyroid muscle*"
+      "Linea alba cervicalis"
      ],
-     "ok": "Midline opened. Watch for small crossing veins inferiorly.",
+     "ok": "Midline opened through the white line where the fascial layers fuse: an avascular plane. Watch for small crossing veins inferiorly.",
      "bad": {
       "scalpel": "The atlas opens this plane with diathermy or scissors."
-     }
+     },
+     "hide": [
+      "Linea alba cervicalis"
+     ],
+     "ghost": [
+      "Superficial investing cervical fascia*"
+     ]
     },
     {
      "do": "Draw the strap muscles on the side of the lobe laterally to expose the gland.",
@@ -309,25 +328,41 @@
       {
        "label": "Sternohyoid muscle",
        "v": [
-        17,
+        22,
         0,
-        7
+        -3
        ]
       },
       {
        "label": "Sternothyroid muscle",
        "v": [
-        17,
+        22,
         0,
-        7
+        -3
        ]
       },
       {
        "label": "Omohyoid muscle",
        "v": [
-        13,
+        19,
         0,
-        5
+        -4
+       ]
+      },
+      {
+       "label": "Infrahyoid fascia",
+       "v": [
+        22,
+        0,
+        -3.5
+       ]
+      },
+      {
+       "label": "Sternocleidomastoid muscle",
+       "v": [
+        9,
+        0,
+        -3
        ]
       }
      ],
@@ -340,6 +375,7 @@
     }
    ],
    "landmarks": [
+    "Midline: the linea alba cervicalis, where the investing and infrahyoid layers of deep cervical fascia fuse.",
     "Sternothyroid inserts on the oblique line of the thyroid cartilage, which marks the upper front limit of the lobe."
    ],
    "pearl": "Stay exactly in the midline and the plane is avascular."
@@ -350,26 +386,25 @@
     "from": "right-front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
     "peel": 2,
     "theatre": {
      "angle": [
-      0.1,
+      0.3,
       1.42
      ],
      "dist": 0.24
     }
    },
    "ghost": [
-    "Sternocleidomastoid muscle",
-    "Omohyoid muscle",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle"
+    "Sternocleidomastoid muscle"
    ],
    "action": "The lobe is turned towards the midline. The first important vessel to appear is the middle thyroid vein, stretched tight between the lobe and the great vein beside it.",
    "focus": [
@@ -392,7 +427,7 @@
      "target": [
       "Thyroid gland"
      ],
-     "ok": "Gentle digital retraction turns the lobe medially.",
+     "ok": "Gentle digital retraction turns the lobe medially, sweeping the filmy pretracheal fascia off its front and side.",
      "bad": {
       "forceps": "Grasping the gland tears its capsule and the veins on it. Use gentle digital retraction.",
       "haemostat": "Grasping the gland tears its capsule and the veins on it. Use gentle digital retraction."
@@ -415,7 +450,10 @@
      ],
      "retract": {
       "min": 4
-     }
+     },
+     "hide": [
+      "Pretracheal fascia"
+     ]
     },
     {
      "do": "Find the vein that is pulled tight as the lobe is turned.",
@@ -475,6 +513,7 @@
     }
    ],
    "landmarks": [
+    "The gland is wrapped in a fine capsule of pretracheal fascia.",
     "Lateral to the gland: the carotid sheath with the common carotid artery, internal jugular vein and vagus."
    ],
    "pearl": "Venous drainage is variable; there may be more than one middle thyroid vein.",
@@ -489,11 +528,13 @@
     "from": "right-front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
     "peel": 2,
     "theatre": {
@@ -504,12 +545,7 @@
      "dist": 0.22
     }
    },
-   "ghost": [
-    "Sternocleidomastoid muscle",
-    "Omohyoid muscle",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle"
-   ],
+   "ghost": [],
    "action": "The superior thyroid artery, the first branch of the external carotid, runs down over the inferior constrictor to enter the gland just below the tip of the upper pole. The external branch of the superior laryngeal nerve usually lies deep to it, but the relationship is very variable.",
    "focus": [
     "Thyroid gland",
@@ -538,11 +574,11 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -2,
-        -2,
-        5
+        1,
+        -3,
+        12
        ],
-       "roll": 60,
+       "roll": 80,
        "pivot": [
         9,
         1468,
@@ -614,13 +650,16 @@
    "view": {
     "from": "right-back",
     "systems": [
+     "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
-    "peel": 3,
+    "peel": 2,
     "theatre": {
      "angle": [
       -0.5,
@@ -632,20 +671,20 @@
    "ghost": [
     "Internal jugular vein",
     "Right common carotid artery",
-    "Thyroid gland",
+    "Carotid sheath",
     "Vertebra C3",
     "Vertebra C4",
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
     "Vertebral artery",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle"
+    "Clavicle*"
    ],
    "action": "With the upper pole delivered forwards, the back of the lobe comes into view. The superior parathyroid lies posteriorly at the level of the upper two-thirds of the lobe, close to the tubercle of Zuckerkandl and about 1 cm above the point where the recurrent laryngeal nerve crosses the inferior thyroid artery.",
    "focus": [
     "Superior parathyroid gland",
     "Inferior thyroid artery",
+    "Tubercle of Zuckerkandl",
     "Thyroid gland"
    ],
    "risk": [
@@ -676,7 +715,20 @@
       "monopolar": "Too much heat spread beside a parathyroid and the nerve. The atlas uses short bursts of bipolar.",
       "harmonic": "Too much heat beside a parathyroid and the nerve. The atlas uses short bursts of bipolar.",
       "tie": "A tie here would take the gland's own blood supply."
-     }
+     },
+     "free": [
+      "Superior parathyroid gland"
+     ],
+     "pose": [
+      {
+       "label": "Superior parathyroid gland",
+       "v": [
+        -2,
+        -3,
+        9
+       ]
+      }
+     ]
     }
    ],
    "landmarks": [
@@ -693,13 +745,16 @@
    "view": {
     "from": "right-back",
     "systems": [
+     "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
-    "peel": 3,
+    "peel": 2,
     "theatre": {
      "angle": [
       -0.55,
@@ -711,15 +766,13 @@
    "ghost": [
     "Internal jugular vein",
     "Right common carotid artery",
-    "Thyroid gland",
+    "Carotid sheath",
     "Vertebra C3",
     "Vertebra C4",
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
     "Vertebral artery",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle",
     "Clavicle*"
    ],
    "action": "The inferior thyroid veins leave the lower pole. Dividing them exposes the trachea and lets the gland be delivered fully out of the wound.",
@@ -801,19 +854,22 @@
    "view": {
     "from": "right-back",
     "systems": [
+     "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
-    "peel": 3,
+    "peel": 2,
     "theatre": {
      "angle": [
-      -0.5,
-      1.45
+      -0.3,
+      1.3
      ],
-     "dist": 0.22
+     "dist": 0.21
     }
    },
    "action": "The nerve climbs towards the tracheo-oesophageal groove and enters the larynx deep to the inferior constrictor, behind the cricothyroid joint. On the right it comes in from a more lateral direction and is less predictable. It is classically found in Simon's triangle.",
@@ -831,20 +887,64 @@
    ],
    "tasks": [
     {
-     "do": "With the lobe rotated medially, draw the carotid sheath laterally.",
+     "do": "With the lobe rotated medially, draw the strap muscles and carotid sheath laterally.",
      "tool": [
       "retractor-hand"
      ],
      "target": [
       "Right common carotid artery",
-      "Internal jugular vein"
+      "Internal jugular vein",
+      "Carotid sheath",
+      "Sternocleidomastoid muscle",
+      "Sternohyoid muscle",
+      "Sternothyroid muscle"
      ],
-     "ok": "The common carotid artery and internal jugular vein are retracted laterally.",
+     "ok": "The straps, sternocleidomastoid and carotid sheath, with the common carotid artery, internal jugular vein and vagus, are retracted laterally.",
      "pose": [
+      {
+       "label": "Sternohyoid muscle",
+       "v": [
+        27,
+        0,
+        -9
+       ]
+      },
+      {
+       "label": "Sternothyroid muscle",
+       "v": [
+        27,
+        0,
+        -9
+       ]
+      },
+      {
+       "label": "Infrahyoid fascia",
+       "v": [
+        27,
+        0,
+        -9
+       ]
+      },
+      {
+       "label": "Omohyoid muscle",
+       "v": [
+        24,
+        0,
+        -10
+       ]
+      },
+      {
+       "label": "Sternocleidomastoid muscle",
+       "v": [
+        16,
+        0,
+        -11
+       ]
+      },
       {
        "label": "Right common carotid artery",
        "v": [
-        6,
+        10,
         0,
         0
        ]
@@ -852,9 +952,31 @@
       {
        "label": "Internal jugular vein",
        "v": [
-        7,
+        12,
         0,
         0
+       ]
+      },
+      {
+       "label": "Carotid sheath",
+       "v": [
+        12,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Thyroid gland",
+       "v": [
+        -1,
+        -3,
+        13
+       ],
+       "roll": 88,
+       "pivot": [
+        9,
+        1468,
+        3
        ]
       }
      ]
@@ -900,15 +1022,12 @@
    ],
    "pearl": "See the nerve and all of its divisions before anything in this area is divided.",
    "ghost": [
-    "Thyroid gland",
     "Vertebra C3",
     "Vertebra C4",
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
     "Vertebral artery",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle",
     "Clavicle*"
    ],
    "window": [
@@ -921,39 +1040,32 @@
    "view": {
     "from": "right-back",
     "systems": [
+     "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
     "peel": 2,
     "theatre": {
      "angle": [
-      -0.5,
-      1.45
+      -0.3,
+      1.3
      ],
-     "dist": 0.22
+     "dist": 0.21
     }
    },
    "ghost": [
-    "Sternocleidomastoid muscle",
-    "Omohyoid muscle",
-    "Internal jugular vein",
-    "Right common carotid artery",
-    "Thyroid gland",
+    "Inferior thyroid artery",
     "Vertebra C3",
     "Vertebra C4",
     "Vertebra C5",
     "Vertebra C6",
     "Vertebra C7",
     "Vertebral artery",
-    "Inferior thyroid artery",
-    "Cricoid cartilage",
-    "Thyroid cartilage",
-    "Trachea",
-    "Sternohyoid muscle",
-    "Sternothyroid muscle",
     "Clavicle*"
    ],
    "action": "The inferior thyroid artery, from the thyrocervical trunk, is the sole arterial supply of all the parathyroids. The posteromedial gland is bound to the cricoid and the first and second tracheal rings by the ligament of Berry; most nerves lie within 3 mm of it.",
@@ -999,7 +1111,7 @@
       "tie"
      ],
      "target": null,
-     "ok": "Each branch is individually ligated with a 3/0 tie and divided on the capsule, with minimal handling of the nerve. (Shown faded here so that the ligament behind it can be reached.)",
+     "ok": "Each branch is individually ligated with a 3/0 tie and divided on the capsule, with minimal handling of the nerve; both parathyroids stay behind on their supply. (The artery is shown faded so that the ligament behind it can be reached.)",
      "bad": {
       "monopolar": "Heat spreads beyond the tips. The atlas warns against every form of cautery this close to the recurrent laryngeal nerve.",
       "bipolar": "Heat spreads beyond the tips. The atlas warns against every form of cautery this close to the recurrent laryngeal nerve.",
@@ -1009,17 +1121,29 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -3,
         0,
-        6
+        -3,
+        13
        ],
-       "roll": 68,
+       "roll": 86,
        "pivot": [
         9,
         1468,
         3
        ]
+      },
+      {
+       "label": "Inferior parathyroid gland",
+       "v": [
+        -2,
+        -2,
+        9
+       ]
       }
+     ],
+     "free": [
+      "Superior parathyroid gland",
+      "Inferior parathyroid gland"
      ]
     },
     {
@@ -1060,11 +1184,11 @@
       {
        "label": "Thyroid gland",
        "v": [
-        -5,
-        -1,
-        9
+        -2,
+        -3,
+        15
        ],
-       "roll": 76,
+       "roll": 92,
        "pivot": [
         9,
         1468,
@@ -1090,10 +1214,13 @@
     "from": "front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
-     "viscera",
-     "bone"
+     "nerve",
+     "lymph",
+     "viscera"
     ],
     "peel": 2,
     "theatre": {
@@ -1105,9 +1232,7 @@
     }
    },
    "ghost": [
-    "Thyroid gland",
-    "Sternohyoid muscle*",
-    "Sternothyroid muscle*"
+    "Anterior jugular vein*"
    ],
    "action": "For a lobectomy the isthmus is divided and the lobe removed. For a total thyroidectomy the same steps are repeated on the other side instead.",
    "focus": [
@@ -1155,7 +1280,47 @@
    "landmarks": [
     "A pyramidal lobe extends upwards near the midline in up to 70%; in a total thyroidectomy it is removed too."
    ],
-   "pearl": "Total thyroidectomy: both lobes, isthmus and pyramidal lobe, leaving no visible thyroid tissue."
+   "pearl": "Total thyroidectomy: both lobes, isthmus and pyramidal lobe, leaving no visible thyroid tissue.",
+   "pose": [
+    {
+     "label": "Thyroid gland",
+     "v": [
+      5,
+      0,
+      11
+     ],
+     "roll": 20,
+     "pivot": [
+      9,
+      1468,
+      3
+     ]
+    },
+    {
+     "label": "Sternohyoid muscle*",
+     "v": [
+      24,
+      0,
+      -7
+     ]
+    },
+    {
+     "label": "Sternothyroid muscle*",
+     "v": [
+      24,
+      0,
+      -7
+     ]
+    },
+    {
+     "label": "Infrahyoid fascia*",
+     "v": [
+      24,
+      0,
+      -7
+     ]
+    }
+   ]
   },
   {
    "title": "Haemostasis and closure",
@@ -1163,11 +1328,13 @@
     "from": "right-front",
     "systems": [
      "muscle",
+     "fascia",
+     "bone",
      "artery",
      "vein",
      "nerve",
-     "viscera",
-     "bone"
+     "lymph",
+     "viscera"
     ],
     "peel": 2,
     "theatre": {
@@ -1183,14 +1350,12 @@
      ]
     }
    },
-   "ghost": [
-    "Sternocleidomastoid muscle",
-    "Omohyoid muscle"
-   ],
+   "ghost": [],
    "action": "The thyroid bed is checked: the nerve, both parathyroids and their colour, and every tie.",
    "focus": [
     "Superior parathyroid gland",
     "Inferior parathyroid gland",
+    "Recurrent laryngeal nerve",
     "Trachea"
    ],
    "risk": [],
@@ -1252,7 +1417,97 @@
       "retractor": 0,
       "dressing": 1,
       "rblade": 0
-     }
+     },
+     "pose": [
+      {
+       "label": "Sternohyoid muscle",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Sternothyroid muscle",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Omohyoid muscle",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Infrahyoid fascia",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Sternocleidomastoid muscle",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Right common carotid artery",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Internal jugular vein",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Carotid sheath",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Sternohyoid muscle*",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Sternothyroid muscle*",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "label": "Infrahyoid fascia*",
+       "v": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
     }
    ],
    "landmarks": [],
@@ -1268,5 +1523,5 @@
   "Seroma: small ones are common and resorb; larger ones can be aspirated under sterile conditions.",
   "Tracheomalacia: an uncommon cause of obstruction, unmasked when a long-standing goitre that was splinting the trachea is removed."
  ],
- "notes": "Adapted (reworded, not copied) from the Open Access Atlas thyroidectomy chapter, CC BY-NC 3.0: attribution is shown in the panel; NON-COMMERCIAL licence. Not on the model: recurrent and external laryngeal nerves, superior thyroid artery, middle and inferior thyroid veins, oesophagus, ligament of Berry, tubercle of Zuckerkandl; tasks on those use no model target or a stand-in (superior thyroid vein for the upper-pole pedicle; cricoid/trachea for Berry's ligament). The gland is one mesh, so lobe removal is shown by ghosting the whole gland. Atlas spells the retractor 'Jowell's'; Joll's is the usual spelling. Structures added to the model for this case are authored (tools/author_structures.py), schematic in exact millimetres. Physics: haemostat/ligature/seal marks, divisions with recoil, bleeding, thermal and crush injury to the laryngeal nerves, and dragged retraction are in template3d.html (phys*)."
+ "notes": "Adapted (reworded, not copied) from the Open Access Atlas thyroidectomy chapter, CC BY-NC 3.0: attribution is shown in the panel; NON-COMMERCIAL licence. The thyroid, parathyroids, tubercle of Zuckerkandl, ligament of Berry, thyroid vessels, laryngeal nerves, nodes and fascial layers are drawn by tools/author_structures.py against Netter 7th ed: schematic, in exact millimetres, with neighbouring muscles and the carotid sheath moved out to make room. Not faculty-reviewed. Atlas spells the retractor 'Jowell's'; Joll's is the usual spelling. Physics: haemostat/ligature/seal marks, divisions with recoil, bleeding, thermal and crush injury to the laryngeal nerves, and dragged retraction are in template3d.html (phys*)."
 }

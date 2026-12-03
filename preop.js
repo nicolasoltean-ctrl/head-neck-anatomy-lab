@@ -65,7 +65,7 @@ function woundShape(o, dx, dy) { const f = sstep(0.1, 1, o); return { cx: dx * f
 const FIELD_GLSL = `if (uPrep > 0.001 && vP.y < 1.545 && vP.z > -0.075) { float d = length(vec2(vP.x * 0.9, vP.y - 1.45)); float k = smoothstep(0.0, 0.02, uPrep * 0.23 - d + 0.004 * sin(vP.x * 380.0 + vP.y * 150.0)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.0, 0.56, 0.2) + vec3(0.08, 0.02, 0.0), 0.62 * k); } // alcoholic chlorhexidine, tinted orange, from the lower lip to the nipple line
 if (vP.z > 0.0 && vP.y > 1.34 && vP.y < 1.52) { // the operative field, drawn on the skin in its resting coordinates
   float arc = abs(vP.y - (1.437 + 3.0 * vP.x * vP.x));
-  if (uWin.x > 0.001) { float r = pow(pow(abs(vP.x - uWinX) / uWin.x, 1.6) + pow(abs(vP.y - uWin.y) / uWin.z, 1.6), 0.625); if (r < 1.0) discard; float rim = (r - 1.0) * min(uWin.x, uWin.z); if (rim < 0.0021) diffuseColor.rgb = vec3(0.70, 0.43, 0.07); else if (rim < 0.0031) diffuseColor.rgb = vec3(0.40, 0.07, 0.05); }
+  if (uWin.x > 0.001 && vP.z < 0.062) { float r = pow(pow(abs(vP.x - uWinX) / uWin.x, 1.6) + pow(abs(vP.y - uWin.y) / uWin.z, 1.6), 0.625); if (r < 1.0) discard; float rim = (r - 1.0) * min(uWin.x, uWin.z); if (rim < 0.0021) diffuseColor.rgb = vec3(0.70, 0.43, 0.07); else if (rim < 0.0031) diffuseColor.rgb = vec3(0.40, 0.07, 0.05); }
   else if (abs(vP.x) < ${INC.toFixed(4)}) { if (uShut > 0.5) { if (arc < 0.0006) diffuseColor.rgb = vec3(0.30, 0.07, 0.06); } else if (uCut > 0.5) { if (arc < 0.0011) diffuseColor.rgb = vec3(0.20, 0.008, 0.008); } else if (uMark > 0.5 && arc < 0.00065) diffuseColor.rgb = vec3(0.07, 0.012, 0.2); }
   if (uDress > 0.5 && abs(vP.x) < 0.034 && arc < 0.0085) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.8, 0.84), arc < 0.0032 && abs(vP.x) < 0.03 ? 0.94 : 0.38); // light dressing: a narrow pad under clear film
 }`;
@@ -251,6 +251,9 @@ function preopBuild() {
     const surface = chestSurface((splash && splash.geo) || sculptGeometry([...meshes.values()].filter(m => m.userData.system === 'skin'))); o.skinGeo = surface.skin;
     o.skinSolid = skinMat({ color: tone, roughness: 0.63, side: THREE.DoubleSide }, true); o.chestSkin = skinMat({ color: tone, roughness: 0.63, side: THREE.DoubleSide }); o.skinGhost = poseMat({ color: tone, roughness: 0.55, transparent: true, opacity: 0.3, depthWrite: false });
     o.skin = add(o.skinGeo, o.skinSolid);
+    // in theatre the atlas is drawn only where intact skin is not in front: this copy marks those pixels, so nothing retracted under a flap shows through it
+    const cover = skinMat({ color: tone, side: THREE.FrontSide }, true); Object.assign(cover, { colorWrite: false, depthWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    o.skinCover = add(o.skinGeo, cover); o.skinCover.renderOrder = 900; o.skinCover.visible = false;
     const gown = poseMat({ color: 0xc3d4ef, roughness: 0.9, side: THREE.DoubleSide }); o.gown = gown; o.gownGhost = poseMat({ color: 0xc3d4ef, roughness: 0.9, transparent: true, opacity: 0.4, depthWrite: false }); const flesh = poseMat({ color: tone, roughness: 0.65 });
     o.body = [add(torsoGeo(0.84, 1.292, 0.0022), gown)]; // the gown is pulled down, leaving the neck and upper chest bare for the prep
     o.body[0].userData.gown = true;
@@ -519,8 +522,10 @@ function renderOperating() {
   fieldApply(); camera.updateMatrixWorld(true);
   const M = new THREE.Matrix4().multiplyMatrices(o.tab.matrixWorld, o.pt.matrix).multiply(new THREE.Matrix4().makeTranslation(0, 0, S.lift));
   opCam.projectionMatrix.copy(camera.projectionMatrix); opCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse); opCam.matrix.multiplyMatrices(M, camera.matrixWorld); opCam.matrixWorldNeedsUpdate = true;
-  renderer.setClearColor(0x000000, 0); renderer.render(preop.scene, opCam);
-  renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = true; o.lights.visible = true;
+  o.skinCover.visible = true; renderer.setClearColor(0x000000, 0); renderer.render(preop.scene, opCam); o.skinCover.visible = false;
+  const used = new Set(); meshes.forEach(m => { if (m.visible) used.add(m.material); });
+  used.forEach(mt => Object.assign(mt, { stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0 }));
+  renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = true; used.forEach(mt => { mt.stencilWrite = false; }); o.lights.visible = true;
 }
 function visibleThroughSkin(hit) { // in theatre, only what the opened wound shows can be touched (the skin itself always can)
   if (!operating()) return true; const u = hit.object.userData; if (u.system === 'skin') return true;
