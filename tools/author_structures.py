@@ -337,7 +337,7 @@ def main():
         eln = mirror([(20.2, 1504.6, 4.2), (18.4, 1495.5, 6.0)], s) + [at(s * 70, 1486.5, 1.15), at(s * 58, 1479.5, 1.0), at(s * 45, 1472.5, 1.2), at(s * 33, 1466.5, 1.4)]
         nrv(f"superior-laryngeal-nerve-{sd}", "Superior laryngeal nerve", tube(sln, taper(0.8, 0.75)))
         nrv(f"internal-laryngeal-nerve-{sd}", "Internal laryngeal nerve", tube(iln, nerve(0.7, 0.5)))
-        nrv(f"external-laryngeal-nerve-{sd}", "External laryngeal nerve", tube(eln, nerve(0.6, 0.42)))
+        nrv(f"external-laryngeal-nerve-{sd}", "External laryngeal nerve", tube(eln, nerve(0.6, 0.42)), on="airway")  # it lies on the larynx, so it stays there when the upper pole is drawn aside
 
         # ansa cervicalis: superior root down the front of the carotid sheath, inferior root round the jugular vein, branches to the straps
         def on_sheath(y, w=0.5, gap=1.5):

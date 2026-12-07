@@ -352,6 +352,10 @@ body.theatre .theatre-bar { display: flex; }
 .stage.is-scope { background-color: #06080c; border-color: transparent; }
 .stage.is-scope::before, .stage.is-scope .views, .stage.is-scope .hint, .stage.is-scope .corner { display: none; }
 .stage.is-scope canvas { clip-path: circle(48% at 50% 50%); cursor: crosshair; }
+.mark-tag { position: absolute; z-index: 3; pointer-events: none; transform: translate(calc(-100% - 34px), -50%); white-space: nowrap; background: var(--bg-2); color: var(--fg); border: 2px solid #f97316; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); }
+.mark-tag::after { content: ''; position: absolute; left: 100%; top: 50%; width: 34px; height: 2px; margin: -1px 0 0 2px; background: #f97316; }
+.mark-tag.right { transform: translate(34px, -50%); }
+.mark-tag.right::after { left: auto; right: 100%; margin: -1px 2px 0 0; }
 .scope-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .scope-tag { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .scope-tag i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #fff; background: var(--accent); box-shadow: 0 0 0 3px rgba(30, 94, 234, .35); }
@@ -391,6 +395,7 @@ body.theatre .theatre-bar { display: flex; }
         <div class="load" id="load"><div id="load-text">Loading skin…</div><progress id="load-bar" max="100" value="0"></progress></div>
         <div class="tip" id="tip"></div>
         <div class="pop" id="pop" role="menu" aria-label="Actions for the selection" hidden></div>
+        <div class="mark-tag" id="mark-tag" hidden></div>
         <div class="scope-tags" id="scope-tags" hidden></div>
         <div class="scope-hud" id="scope-hud" hidden></div>
         <div class="preop" id="preop" hidden>
@@ -597,6 +602,8 @@ function buildMaterials() {
 }
 let goodMat, badMat;
 const riskIds = new Set(); // structures at risk in the current surgery step, drawn amber
+const markIds = new Set(); // what an operative task has just uncovered: drawn orange and named on screen
+const markMat = new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide });
 const riskMat = new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0x6b3d00, shininess: 30, side: THREE.DoubleSide });
 /* Scope view: its own wide-angle camera carrying a headlight, and wet mucosa-coloured materials */
 const scopeCam = new THREE.PerspectiveCamera(86, 1, 0.0004, 0.4);
@@ -783,6 +790,7 @@ function applyVisibility() {
     let mat; u.ghosted = false;
     if (!on) { m.visible = false; return; }
     if (u.quizMark === 'good') mat = goodMat; else if (u.quizMark === 'bad') mat = badMat;
+    else if (markIds.has(u.id)) mat = markMat;
     else if (riskIds.has(u.id)) mat = riskMat;
     else if (isSel) { mat = pg ? selGhostMat : selMat; u.ghosted = pg; }
     else if (peeled) { if (!state.ghost || u.tier !== 0) { m.visible = false; return; } mat = ghosts[u.system]; u.ghosted = true; }
@@ -1010,7 +1018,7 @@ function focusSelected() {
 function setMode(m) {
   const prev = state.mode; if (prev === m) return;
   if (prev === 'scope') scopeExit();
-  if (prev === 'surgery') { theatreExit(); surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); sel.clear(); state.selected = null; renderMods(); }
+  if (prev === 'surgery') { theatreExit(); surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); markIds.clear(); hiddenIds.clear(); ghostIds.clear(); sel.clear(); state.selected = null; renderMods(); }
   state.mode = m;
   for (const k of ['explore', 'quiz', 'surgery', 'scope']) document.getElementById('mode-' + k).setAttribute('aria-pressed', String(m === k));
   document.getElementById('explore-ui').style.display = m === 'explore' ? 'contents' : 'none';
@@ -1048,7 +1056,7 @@ function frameIds(ids, from, minDist) {
   else { orbit.target.copy(center); orbit.dist = radius * 3.4; }
   settleTok++; updateCamera();
 }
-function surgLeave() { surg.proc = null; surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); hiddenIds.clear(); ghostIds.clear(); setPeel(0); theatreExit(); select(null); renderMods(); renderSurgery(); } // back to the surgery menu
+function surgLeave() { surg.proc = null; surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); markIds.clear(); hiddenIds.clear(); ghostIds.clear(); setPeel(0); theatreExit(); select(null); renderMods(); renderSurgery(); } // back to the surgery menu
 function surgStart(id) { surg.proc = PROCS.find(p => p.id === id) || null; surg.i = 0; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; surg.stats = new Map(); physReset(true); simCursor(); if (surg.proc) surgApply(); else renderSurgery(); }
 function surgGo(i) { if (!surg.proc) return; const n = surg.proc.steps.length; if (i < 0 || i > n) return; surg.acts = surg.acts.filter(a => a.k < i); surg.i = i; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; simCursor(); surgApply(); }
 function surgLayers(animate) { // what has been divided, retracted or removed so far: whole earlier steps, and the tasks already done in this one
@@ -1080,9 +1088,10 @@ function surgPaint(still) { // still: keep the camera where it is
   for (const lab of (st.focus || [])) focus.push(...surgIds(lab, side));
   for (const r of (st.risk || [])) if (!r.label.startsWith('card:')) risk.push(...surgIds(r.label, side));
   const hold = (surg.check && !surg.check.done) || !!simTask(); // while something is still to be found or done, colour does not give it away
-  sel.clear(); riskIds.clear(); state.selected = null; state.pop = null;
+  sel.clear(); riskIds.clear(); markIds.clear(); state.selected = null; state.pop = null;
   // a simulation keeps tissue its own colour once a step is done: the step notes point things out on request
   if (!hold && !P.sim && surg.i < P.steps.length) { focus.forEach(id => sel.add(id)); risk.forEach(id => riskIds.add(id)); const L = labelsNamed(bare((st.focus || [''])[0]))[0]; state.selected = L ? L.key : null; }
+  if (P.sim && surg.i < P.steps.length) (st.tasks || []).slice(0, surg.t).forEach(q => (q.mark || []).forEach(lab => surgIds(lab, side).forEach(id => markIds.add(id)))); // a task may uncover something worth naming
   applyVisibility(); updateCounts(); renderMods(); renderDetail();
   if (!still) { // long vessels and muscles would pull the view out: frame on the compact structures of the step when there are any
     const all = [...focus, ...risk], near = all.filter(id => { const m = meshes.get(id); return m && m.geometry.boundingSphere && m.geometry.boundingSphere.radius < 0.04; });
@@ -1227,7 +1236,7 @@ function tRec(m) {
   }
   let t0 = 1e9, t1 = -1e9; for (let i = 0; i < n; i++) { const t = (rest[i * 3] - cx) * a[0] + (rest[i * 3 + 1] - cy) * a[1] + (rest[i * 3 + 2] - cz) * a[2]; if (t < t0) t0 = t; if (t > t1) t1 = t; }
   r.c = [cx, cy, cz]; r.a = a; r.t0 = t0; r.t1 = t1;
-  const sys = m.userData.system, L = t1 - t0, f = m.userData.on ? 0 : sys === 'muscle' || sys === 'fascia' ? 0.3 : (sys === 'artery' || sys === 'vein' || sys === 'nerve') ? 0.16 : 0;
+  const sys = m.userData.system, L = t1 - t0, f = m.userData.on && m.userData.on !== 'airway' ? 0 : sys === 'muscle' || sys === 'fascia' ? 0.3 : (sys === 'artery' || sys === 'vein' || sys === 'nerve') ? 0.16 : 0;
   if (f && L > 0.004) for (let i = 0; i < n; i++) { const t = (rest[i * 3] - cx) * a[0] + (rest[i * 3 + 1] - cy) * a[1] + (rest[i * 3 + 2] - cz) * a[2]; r.pin[i] = tsmooth(Math.min(t - t0, t1 - t) / (f * L)); } // free in the middle, held at the ends
   tissue.recs.set(id, r); return r;
 }
@@ -1811,11 +1820,23 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Render loop ---------- */
+const markTagEl = document.getElementById('mark-tag');
+function placeMarkTag() { // the name of a marked structure, with a leader to a point part-way up it
+  const m = meshes.get(markIds.values().next().value);
+  if (!m || !m.visible || preop.on || state.mode !== 'surgery') { markTagEl.hidden = true; return; }
+  const p = m.geometry.getAttribute('position'); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+  const b = m.geometry.boundingBox, level = b.min.y + 0.4 * (b.max.y - b.min.y); let at = 0, near = 1e9;
+  for (let i = 0; i < p.count; i++) { const d = Math.abs(p.getY(i) - level); if (d < near) { near = d; at = i; } }
+  camera.updateMatrixWorld(); const v = new THREE.Vector3().fromBufferAttribute(p, at).project(camera), x = (v.x + 1) / 2 * canvas.clientWidth;
+  markTagEl.hidden = Math.abs(v.x) > 1 || Math.abs(v.y) > 1 || v.z > 1; markTagEl.textContent = m.userData.label;
+  markTagEl.style.left = x + 'px'; markTagEl.style.top = (1 - v.y) / 2 * canvas.clientHeight + 'px';
+  markTagEl.classList.toggle('right', x < markTagEl.offsetWidth + 44);
+}
 function frame() {
   requestAnimationFrame(frame);
   if (state.spin) { orbit.theta += 0.004; updateCamera(); }
   opTick();
-  if (needsRender && !preop.on) { if (operating()) renderOperating(); else renderer.render(scene, activeCam()); needsRender = false; }
+  if (needsRender && !preop.on) { if (operating()) renderOperating(); else renderer.render(scene, activeCam()); placeMarkTag(); needsRender = false; }
 }
 
 /* ---------- Opening screen ----------

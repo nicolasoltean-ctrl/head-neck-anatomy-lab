@@ -74,7 +74,9 @@ ends (`tRec` pins), vessels, nerves, nodes and small glands touching a pulled pi
 each other, bone/cartilage/skin/brain are rigid. Procedure tasks can carry `"pose": [{"label", "v": [lateral,
 up, anterior] mm}]`; finished tasks move those structures (the latest pose per label wins). A step may carry its own `pose`,
 applied as it opens. A task's `free` lists `on` pieces dissected off their parent, which then stay put while it is moved further
-(the parathyroids left behind on their supply).
+(the parathyroids left behind on their supply). `on: "airway"` is not a mesh: it holds a piece on the larynx or trachea while the
+gland is moved (the nodes in front of the airway, the external laryngeal nerve). A task's `mark` lists structures it uncovers:
+once the task is done they are drawn orange for the rest of that step, and the first one is named on screen (`placeMarkTag`).
 
 ## Instrument physics (simulation cases)
 

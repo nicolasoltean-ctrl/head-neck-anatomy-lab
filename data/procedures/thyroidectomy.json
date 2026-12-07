@@ -539,13 +539,23 @@
     "peel": 2,
     "theatre": {
      "angle": [
-      -0.2,
-      1.42
+      -0.3,
+      1.38
      ],
-     "dist": 0.22
+     "dist": 0.17,
+     "target": [
+      -0.006,
+      1.478,
+      0.016
+     ]
     }
    },
-   "ghost": [],
+   "ghost": [
+    "Omohyoid muscle",
+    "Thyrohyoid muscle",
+    "Sternohyoid muscle",
+    "Quadrangular membrane"
+   ],
    "action": "The superior thyroid artery, the first branch of the external carotid, runs down over the inferior constrictor to enter the gland just below the tip of the upper pole. The external branch of the superior laryngeal nerve usually lies deep to it, but the relationship is very variable.",
    "focus": [
     "Thyroid gland",
@@ -569,22 +579,25 @@
       "retractor-hand"
      ],
      "target": null,
-     "ok": "Retractors repositioned; the superior thyroid pedicle comes into view.",
+     "ok": "Upper pole drawn down and out. The superior thyroid pedicle comes into view, and beside the larynx the external laryngeal nerve (marked orange) runs down to cricothyroid; the strap muscles over it are shown see-through.",
      "pose": [
       {
        "label": "Thyroid gland",
        "v": [
-        1,
-        -3,
-        12
+        7,
+        -9,
+        8
        ],
-       "roll": 80,
+       "roll": 0,
        "pivot": [
         9,
         1468,
         3
        ]
       }
+     ],
+     "mark": [
+      "External laryngeal nerve"
      ]
     },
     {
@@ -738,6 +751,22 @@
    "window": [
     -0.012,
     0.01
+   ],
+   "pose": [
+    {
+     "label": "Thyroid gland",
+     "v": [
+      1,
+      -3,
+      12
+     ],
+     "roll": 80,
+     "pivot": [
+      9,
+      1468,
+      3
+     ]
+    }
    ]
   },
   {
