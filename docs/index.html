@@ -574,9 +574,9 @@ const special = new Map(); // 'thyroid' or 'fascia:<label>' -> { solid, ghost }
 function tissueMaterial(kind, look, opacity) {
   const fascia = !look, m = new THREE.MeshPhongMaterial({ color: fascia ? kind : look.hex, shininess: fascia ? 75 : look.shininess, specular: fascia ? 0x777777 : look.specular, emissive: !fascia && look.emissive || 0x000000, side: THREE.DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
   const colour = fascia ? `float f1 = vn(vec3((vRest.x+vRest.y*0.55)*950.0, (vRest.y-vRest.x*0.4)*90.0, vRest.z*620.0)), f2 = vn(vec3((vRest.x-vRest.y*0.7)*640.0, (vRest.y+vRest.x*0.5)*72.0, vRest.z*480.0));
-    fib = max(smoothstep(0.56, 0.84, f1), 0.7*smoothstep(0.6, 0.88, f2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86,0.83,0.77), fib*0.6);` : look.colour;
-  const veil = fascia ? `float graze = 1.0 - abs(dot(normal, normalize(vViewPosition))); float border = smoothstep(0.35, 1.0, vEdge); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93,0.9,0.84), border*0.72);
-    gl_FragColor.a = clamp(opacity*(1.0 + 1.9*graze*graze + 0.95*fib) + border*0.62*min(1.0, opacity*5.0), 0.0, 0.96);
+    fib = max(smoothstep(0.56, 0.84, f1), 0.7*smoothstep(0.6, 0.88, f2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86,0.83,0.77), fib*0.2);` : look.colour;
+  const veil = fascia ? `float graze = 1.0 - abs(dot(normal, normalize(vViewPosition))); float border = smoothstep(0.55, 1.0, vEdge); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93,0.9,0.84), border*0.6);
+    gl_FragColor.a = clamp(opacity*(1.0 + 1.1*graze*graze + 0.25*fib) + border*0.5*min(1.0, opacity*5.0), 0.0, 0.9);
     #if NUM_CLIPPING_PLANES > 0
     float rim = 1.0 - smoothstep(0.0015, 0.0024, clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz));
     gl_FragColor.rgb = mix(gl_FragColor.rgb, diffuse*0.8, rim); gl_FragColor.a = mix(gl_FragColor.a, min(0.98, opacity*6.0), rim);
@@ -1239,6 +1239,7 @@ document.getElementById('surgery-ui').addEventListener('click', e => {
 const SOFT_SYS = new Set(['muscle', 'fascia', 'artery', 'vein', 'nerve', 'lymph', 'viscera']);
 const tissue = { recs: new Map(), binds: new Map(), poses: [], raf: 0, anim: null };
 const GLAND_FAMILY = new Set(['Thyroid gland', 'Isthmus of thyroid gland', 'Pyramidal lobe of thyroid gland']);
+const WRAPS = { 'Infrahyoid fascia': new Set(['Sternohyoid muscle', 'Sternothyroid muscle', 'Omohyoid muscle']) }; // a muscle's own fascia goes with it; every other plane stays where it lies, whole
 const tsmooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 function tRec(m) {
   const id = m.userData.id; let r = tissue.recs.get(id); if (r) return r;
@@ -1266,8 +1267,8 @@ function tBinds(A) { // vertices of touching soft pieces that follow A, with how
     const sy = m.userData.system; if (m === A.m || !m.geometry.getAttribute('position')) return;
     if (m.userData.on && m.userData.on !== A.id) return; // what lies on a lobe (its surface vessels) follows only that lobe
     if (m.userData.mat === 'ligament' && A.m.userData.mat === 'thyroid') return; // the ligament of Berry holds the airway side: the lobe turns on it
-    const fam = m.userData.on === A.id || (GLAND_FAMILY.has(A.m.userData.label) && GLAND_FAMILY.has(m.userData.label)), FR = fam ? 0.012 : FR0, rng = Math.ceil(FR / cell); // lobes, isthmus and pyramidal lobe are one gland: they carry each other
-    if (!fam && !(sy === 'artery' || sy === 'vein' || sy === 'nerve' || sy === 'lymph' || sy === 'viscera' || (sy === 'fascia' && A.m.userData.system === 'muscle'))) return; // muscles and organs are not carried along; vessels, nerves, nodes and small glands are tethered to what they touch, and fascia to the muscle it wraps
+    const wrap = sy === 'fascia' && !!WRAPS[m.userData.label] && WRAPS[m.userData.label].has(A.m.userData.label), fam = m.userData.on === A.id || (GLAND_FAMILY.has(A.m.userData.label) && GLAND_FAMILY.has(m.userData.label)), FR = fam || wrap ? 0.012 : FR0, rng = Math.ceil(FR / cell); // lobes, isthmus and pyramidal lobe are one gland: they carry each other
+    if (!fam && !(sy === 'artery' || sy === 'vein' || sy === 'nerve' || sy === 'lymph' || sy === 'viscera' || wrap)) return; // muscles and organs are not carried along; vessels, nerves, nodes and small glands are tethered to what they touch, and a muscular fascia to its own muscles
     const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox;
     if (!fam && sy === 'viscera' && b.min.distanceTo(b.max) > 0.015) return;
     if (b.max.x < bb.min.x - FR || b.min.x > bb.max.x + FR || b.max.y < bb.min.y - FR || b.min.y > bb.max.y + FR || b.max.z < bb.min.z - FR || b.min.z > bb.max.z + FR) return;

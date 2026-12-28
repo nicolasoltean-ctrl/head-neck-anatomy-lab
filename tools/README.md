@@ -71,7 +71,8 @@ never read against a new manifest.
 Tissue is always soft (Explore and Surgery): dragging a muscle, vessel, nerve or organ pulls it, in proportion to its length, and it
 springs back on release; drag empty space, bone or skin, or hold Alt/Option, to orbit. Muscles, vessels and nerves stay held at their
 ends (`tRec` pins), vessels, nerves, nodes and small glands touching a pulled piece follow it over 5 mm, the gland's parts carry
-each other, bone/cartilage/skin/brain are rigid. Procedure tasks can carry `"pose": [{"label", "v": [lateral,
+each other, bone/cartilage/skin/brain are rigid. A fascial plane is never carried along in pieces: only a muscle's own
+fascia goes with it, as one sheet (`WRAPS`); every other plane stays whole where it lies until a step poses or hides it. Procedure tasks can carry `"pose": [{"label", "v": [lateral,
 up, anterior] mm}]`; finished tasks move those structures (the latest pose per label wins). A step may carry its own `pose`,
 applied as it opens. A task's `free` lists `on` pieces dissected off their parent, which then stay put while it is moved further
 (the parathyroids left behind on their supply). `on: "airway"` is not a mesh: it holds a piece on the larynx or trachea while the
