@@ -713,7 +713,7 @@
      "target": [
       "Superior parathyroid gland"
      ],
-     "ok": "Rich orange-yellow, oval, 3 to 8 mm. It lies deep (dorsal) to the plane of the recurrent laryngeal nerve."
+     "ok": "Rich orange-yellow, oval, 3 to 8 mm. In the undisturbed neck it lies behind (dorsal to) the plane of the recurrent laryngeal nerve; here it has come forward with the turned lobe."
     },
     {
      "do": "Free it from the back of the thyroid, leaving it in the neck on its blood supply, and control the small bleeding points.",
@@ -1552,5 +1552,217 @@
   "Seroma: small ones are common and resorb; larger ones can be aspirated under sterile conditions.",
   "Tracheomalacia: an uncommon cause of obstruction, unmasked when a long-standing goitre that was splinting the trachea is removed."
  ],
- "notes": "Adapted (reworded, not copied) from the Open Access Atlas thyroidectomy chapter, CC BY-NC 3.0: attribution is shown in the panel; NON-COMMERCIAL licence. The thyroid, parathyroids, tubercle of Zuckerkandl, ligament of Berry, thyroid vessels, laryngeal nerves, nodes and fascial layers are drawn by tools/author_structures.py against Netter 7th ed: schematic, in exact millimetres, with neighbouring muscles and the carotid sheath moved out to make room. Not faculty-reviewed. Atlas spells the retractor 'Jowell's'; Joll's is the usual spelling. Physics: haemostat/ligature/seal marks, divisions with recoil, bleeding, thermal and crush injury to the laryngeal nerves, and dragged retraction are in template3d.html (phys*)."
+ "notes": "Adapted (reworded, not copied) from the Open Access Atlas thyroidectomy chapter, CC BY-NC 3.0: attribution is shown in the panel; NON-COMMERCIAL licence. The thyroid, parathyroids, tubercle of Zuckerkandl, ligament of Berry, thyroid vessels, laryngeal nerves, nodes and fascial layers are drawn by tools/author_structures.py against Netter 7th ed: schematic, in exact millimetres, with neighbouring muscles and the carotid sheath moved out to make room. Not faculty-reviewed. Atlas spells the retractor 'Jowell's'; Joll's is the usual spelling. Physics: haemostat/ligature/seal marks, divisions with recoil, bleeding, thermal and crush injury to the laryngeal nerves, and dragged retraction are in template3d.html (phys*).",
+ "where": {
+  "Platysma": {
+   "sup": "Skin and subcutaneous fat (it lies within the superficial fascia).",
+   "deep": "The anterior and external jugular veins, then the investing layer of deep cervical fascia, with sternocleidomastoid and the strap muscles deeper still.",
+   "med": "The two sheets leave a gap in the midline low in the neck.",
+   "lat": "Continues over sternocleidomastoid towards the shoulder.",
+   "ceph": "Crosses the lower border of the mandible into the lower face.",
+   "caud": "Crosses the clavicle onto the fascia over pectoralis major and deltoid."
+  },
+  "Anterior jugular vein": {
+   "sup": "Platysma, subcutaneous fat and skin.",
+   "deep": "Investing fascia over sternohyoid; low down it pierces this fascia to enter the suprasternal space.",
+   "med": "The midline and the vein of the other side, joined low down by the jugular venous arch.",
+   "lat": "Anterior border of sternocleidomastoid.",
+   "ceph": "Begins near the hyoid from the submental veins.",
+   "caud": "Just above the sternum it turns laterally, deep to sternocleidomastoid, to end in the external jugular or subclavian vein."
+  },
+  "Linea alba cervicalis": {
+   "sup": "Investing fascia, subcutaneous tissue and skin.",
+   "deep": "Pretracheal fascia, then the isthmus of the thyroid on the trachea, with the larynx above.",
+   "med": "It is the midline itself.",
+   "lat": "Sternohyoid on each side, with sternothyroid deep to it.",
+   "ceph": "Body of the hyoid bone.",
+   "caud": "Suprasternal (jugular) notch."
+  },
+  "Sternohyoid muscle": {
+   "sup": "Investing fascia, anterior jugular vein, platysma and skin.",
+   "deep": "Sternothyroid and thyrohyoid, then the thyroid lobe.",
+   "med": "The midline raphe and the muscle of the other side.",
+   "lat": "Superior belly of omohyoid; low down, sternocleidomastoid overlaps it.",
+   "ceph": "Inserts on the body of the hyoid bone.",
+   "caud": "Arises from the back of the manubrium and the medial end of the clavicle."
+  },
+  "Sternothyroid muscle": {
+   "sup": "Sternohyoid.",
+   "deep": "Pretracheal fascia and the front of the thyroid lobe.",
+   "med": "The midline, where it meets its fellow low in the neck; the two diverge as they rise.",
+   "lat": "Carotid sheath.",
+   "ceph": "Inserts on the oblique line of the thyroid cartilage, which limits how high the upper pole can reach.",
+   "caud": "Arises from the back of the manubrium, below sternohyoid, and the first costal cartilage."
+  },
+  "Thyroid gland": {
+   "sup": "Sternothyroid, then sternohyoid and the superior belly of omohyoid; the front edge of sternocleidomastoid overlaps.",
+   "deep": "On its back surface the parathyroid glands; behind and medially the recurrent laryngeal nerve in the groove between trachea and oesophagus.",
+   "med": "Larynx and trachea: thyroid and cricoid cartilages, cricothyroid, inferior constrictor, the upper tracheal rings and the edge of the oesophagus.",
+   "lat": "Carotid sheath, with the common carotid artery nearest.",
+   "ceph": "Upper pole reaches the oblique line of the thyroid cartilage.",
+   "caud": "Lower pole reaches about the fifth tracheal ring (fourth to sixth)."
+  },
+  "Isthmus of thyroid gland": {
+   "sup": "Pretracheal fascia, the medial edges of the strap muscles, the midline raphe and skin.",
+   "deep": "Second and third tracheal rings.",
+   "med": "It lies across the midline.",
+   "lat": "The right and left lobes.",
+   "ceph": "Cricoid cartilage; a pyramidal lobe often rises from its upper border.",
+   "caud": "Inferior thyroid veins on the front of the trachea."
+  },
+  "Pyramidal lobe of thyroid gland": {
+   "sup": "Strap muscles and the midline raphe.",
+   "deep": "Cricothyroid membrane, cricoid and thyroid cartilages.",
+   "med": "Usually just off the midline, more often on the left.",
+   "lat": "Cricothyroid muscle.",
+   "ceph": "May reach the hyoid bone along the track of the thyroglossal duct.",
+   "caud": "Upper border of the isthmus."
+  },
+  "Middle thyroid vein": {
+   "sup": "Strap muscles (sternothyroid, with omohyoid further out).",
+   "deep": "It crosses in front of the common carotid artery.",
+   "med": "Leaves the lateral surface of the lobe.",
+   "lat": "Ends in the internal jugular vein.",
+   "ceph": "Superior thyroid vessels at the upper pole.",
+   "caud": "Inferior thyroid artery, which reaches the gland by passing behind the carotid sheath."
+  },
+  "Internal jugular vein": {
+   "sup": "Sternocleidomastoid, crossed by omohyoid.",
+   "deep": "Scalenus anterior with the phrenic nerve, and the prevertebral fascia.",
+   "med": "Common carotid artery, with the vagus nerve behind and between the two.",
+   "lat": "Deep cervical lymph nodes along its length.",
+   "ceph": "Begins at the jugular foramen.",
+   "caud": "Joins the subclavian vein behind the sternal end of the clavicle to form the brachiocephalic vein."
+  },
+  "Right common carotid artery": {
+   "sup": "Sternocleidomastoid and the strap muscles, with the ansa cervicalis on the front of the sheath.",
+   "deep": "Sympathetic trunk, prevertebral fascia and longus colli; the inferior thyroid artery crosses behind it.",
+   "med": "Thyroid lobe, trachea and larynx, oesophagus and the recurrent laryngeal nerve.",
+   "lat": "Internal jugular vein, with the vagus nerve behind and between.",
+   "ceph": "Divides at about the upper border of the thyroid cartilage.",
+   "caud": "Arises from the brachiocephalic trunk behind the right sternoclavicular joint."
+  },
+  "Carotid sheath": {
+   "sup": "Sternocleidomastoid, omohyoid and the strap muscles; the ansa cervicalis lies on its front wall.",
+   "deep": "Sympathetic trunk and prevertebral fascia.",
+   "med": "Thyroid lobe, trachea and oesophagus. Inside it the artery is medial.",
+   "lat": "Sternocleidomastoid overlaps its lateral side; inside it the internal jugular vein is lateral, with the vagus nerve behind, between vein and artery.",
+   "ceph": "Reaches the base of the skull.",
+   "caud": "Runs down to the root of the neck."
+  },
+  "Sternocleidomastoid muscle": {
+   "sup": "Platysma, the external jugular vein and skin; it is enclosed by the investing fascia.",
+   "deep": "Carotid sheath, omohyoid and the lateral parts of the strap muscles.",
+   "med": "Its anterior border meets the strap muscles and bounds the anterior triangle.",
+   "lat": "Its posterior border bounds the posterior triangle.",
+   "ceph": "Inserts on the mastoid process and the lateral half of the superior nuchal line.",
+   "caud": "Arises from the manubrium and the medial third of the clavicle."
+  },
+  "Superior thyroid artery": {
+   "sup": "Omohyoid, sternohyoid and sternothyroid.",
+   "deep": "Inferior constrictor, with the external laryngeal nerve running deep and medial to the artery.",
+   "med": "Larynx (thyroid cartilage and inferior constrictor).",
+   "lat": "Carotid sheath; the artery springs from the front of the external carotid.",
+   "ceph": "Arises just below the greater horn of the hyoid bone.",
+   "caud": "Ends at the upper pole, dividing into anterior and posterior branches."
+  },
+  "External laryngeal nerve": {
+   "sup": "Superior thyroid artery, sternothyroid and the upper pole of the lobe.",
+   "deep": "Inferior constrictor, on which it lies.",
+   "med": "The side of the larynx.",
+   "lat": "Superior thyroid artery and the upper pole.",
+   "ceph": "Leaves the superior laryngeal nerve at about the level of the hyoid.",
+   "caud": "Ends in cricothyroid, the muscle it supplies."
+  },
+  "Superior parathyroid gland": {
+   "sup": "The back of the thyroid lobe, at about the junction of its upper and middle thirds. The recurrent laryngeal nerve runs in a plane in front of it.",
+   "deep": "Prevertebral fascia and longus colli.",
+   "med": "Inferior constrictor and the edge of the oesophagus; the recurrent laryngeal nerve enters the larynx in front of and medial to it.",
+   "lat": "Carotid sheath.",
+   "ceph": "Upper pole and the posterior branch of the superior thyroid artery.",
+   "caud": "About 1 cm below, the inferior thyroid artery crosses the recurrent laryngeal nerve.",
+   "note": "This is its place in the undisturbed neck. When the lobe is turned forwards the gland comes forward with it, so on screen it can appear in front of the nerve."
+  },
+  "Inferior parathyroid gland": {
+   "sup": "The lower pole of the thyroid lobe, on whose back or side surface it usually sits, then sternothyroid and sternohyoid.",
+   "deep": "The coronal plane of the recurrent laryngeal nerve, then the groove between trachea and oesophagus.",
+   "med": "Trachea.",
+   "lat": "Carotid sheath.",
+   "ceph": "The inferior thyroid artery entering the gland, usually within about 1 cm.",
+   "caud": "Thyrothymic ligament and thymus, where the gland may also be found.",
+   "note": "Its position varies more than that of the superior gland."
+  },
+  "Inferior thyroid veins": {
+   "sup": "Sternothyroid and, lower down, the manubrium.",
+   "deep": "Front of the trachea.",
+   "med": "The veins of the two sides join in a plexus in front of the trachea.",
+   "lat": "Lower poles of the lobes; on the right, the brachiocephalic trunk low down.",
+   "ceph": "Leave the isthmus and the lower poles.",
+   "caud": "End in the brachiocephalic veins."
+  },
+  "Inferior thyroid artery": {
+   "sup": "Carotid sheath: it passes behind the common carotid artery, internal jugular vein and vagus nerve. The sympathetic trunk, with its middle cervical ganglion, lies on the artery.",
+   "deep": "Vertebral vessels and longus colli.",
+   "med": "Reaches the back of the lobe, where its branches cross the recurrent laryngeal nerve in front of it, behind it or on both sides.",
+   "lat": "Scalenus anterior, along whose medial border it climbs from the thyrocervical trunk.",
+   "ceph": "The top of its arch is at about the level of the cricoid cartilage (C6).",
+   "caud": "Arises from the thyrocervical trunk of the subclavian artery."
+  },
+  "Recurrent laryngeal nerve": {
+   "sup": "The back and medial side of the thyroid lobe, the ligament of Berry and the inferior parathyroid gland.",
+   "deep": "The edge of the oesophagus; the superior parathyroid gland lies behind its plane.",
+   "med": "Trachea and oesophagus: it runs in or near the groove between them.",
+   "lat": "Common carotid artery; the inferior thyroid artery reaches it from the lateral side, and the tubercle of Zuckerkandl is usually lateral to it.",
+   "ceph": "Enters the larynx just behind the cricothyroid joint, under the lower border of the inferior constrictor.",
+   "caud": "On the right it hooks under the subclavian artery, so it climbs obliquely towards the groove; on the left it hooks under the aortic arch."
+  },
+  "Ligament of Berry": {
+   "sup": "The back and medial side of the thyroid lobe, which it ties to the airway.",
+   "deep": "Cricoid cartilage and the first and second tracheal rings.",
+   "med": "The airway.",
+   "lat": "The recurrent laryngeal nerve, just lateral to and behind it, sometimes passing through it, with a small branch of the inferior thyroid artery.",
+   "ceph": "Cricothyroid joint, where the nerve enters the larynx.",
+   "caud": "Upper tracheal rings."
+  },
+  "Tubercle of Zuckerkandl": {
+   "sup": "The lobe: it is a bulge of the back and side of the lobe.",
+   "deep": "The groove between trachea and oesophagus.",
+   "med": "Recurrent laryngeal nerve, usually medial to and under cover of the tubercle.",
+   "lat": "Carotid sheath.",
+   "ceph": "Superior parathyroid gland, close above it.",
+   "caud": "The lower pole; branches of the inferior thyroid artery reach the nerve at or just below the tubercle."
+  },
+  "Oesophagus": {
+   "sup": "Trachea, with the recurrent laryngeal nerves in the grooves on each side.",
+   "deep": "Prevertebral fascia, longus colli and the vertebral column.",
+   "med": "It lies in the midline, edging to the left low in the neck.",
+   "lat": "Thyroid lobes and carotid sheaths.",
+   "ceph": "Begins at the lower border of the cricoid cartilage (C6), continuous with the pharynx.",
+   "caud": "Passes through the thoracic inlet."
+  },
+  "Trachea": {
+   "sup": "Isthmus over the second and third rings, inferior thyroid veins, strap muscles and skin.",
+   "deep": "Oesophagus.",
+   "med": "It lies in the midline.",
+   "lat": "Thyroid lobes and carotid sheaths; the recurrent laryngeal nerves lie in the grooves behind and to each side.",
+   "ceph": "Begins at the cricoid cartilage (C6).",
+   "caud": "Enters the chest behind the manubrium."
+  },
+  "Cricoid cartilage": {
+   "sup": "Cricothyroid muscle, strap muscles and skin.",
+   "deep": "Its broad lamina faces the laryngopharynx, with the start of the oesophagus just below.",
+   "med": "It is a complete ring around the airway.",
+   "lat": "Thyroid lobes; the cricothyroid joint, behind which the recurrent laryngeal nerve enters.",
+   "ceph": "Cricothyroid membrane and the thyroid cartilage.",
+   "caud": "First tracheal ring; it lies at the level of C6."
+  },
+  "Thyroid cartilage": {
+   "sup": "Sternohyoid, with thyrohyoid and sternothyroid attached to the oblique line.",
+   "deep": "The vocal folds and the cavity of the larynx.",
+   "med": "The two laminae meet in the midline at the laryngeal prominence.",
+   "lat": "Upper pole of the thyroid lobe and the superior thyroid vessels.",
+   "ceph": "Thyrohyoid membrane and the hyoid bone.",
+   "caud": "Cricoid cartilage, at the cricothyroid joint and membrane."
+  }
+ }
 }

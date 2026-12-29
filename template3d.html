@@ -297,6 +297,11 @@ body.entering #gl { transition: opacity .55s ease .6s; }
 .tool svg { width: 24px; height: 24px; flex: none; color: var(--fg); } .tool:hover:not(:disabled) { border-color: var(--accent); } .tool:disabled { cursor: default; }
 .tool[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); } .tool[aria-pressed="true"] svg { color: var(--accent); }
 .choices { display: grid; gap: 6px; } .choices .btn { text-align: left; border-radius: 12px; white-space: normal; }
+.where { border: 1px solid var(--line, rgba(30, 94, 234, 0.18)); border-radius: 12px; background: var(--bg-2); padding: 8px 12px; font-size: 13px; }
+.where summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; } .where summary span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); } .where summary b { font-size: 13.5px; }
+.where dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 10px; margin: 8px 0 2px; } .where dt { font-weight: 600; color: var(--accent, #1e5eea); font-size: 12px; white-space: nowrap; padding-top: 1px; } .where dd { margin: 0; color: var(--fg-2); }
+.where .fine { margin: 6px 0 0; } .wheres { display: grid; gap: 6px; }
+@media (max-width: 520px) { .where dl { grid-template-columns: 1fr; gap: 1px; } .where dd { margin-bottom: 5px; } }
 .simlog { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--fg-2); } .simlog li { padding-left: 20px; position: relative; } .simlog li::before { content: "\2713"; position: absolute; left: 2px; color: var(--good); font-weight: 700; }
 .stage.has-tool canvas { cursor: var(--tool-cursor), crosshair !important; }
 .bleedbar { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--fg-2); padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 9%, var(--bg-2)); } .bleedbar b { font-family: var(--font-mono); color: var(--bad); } .bleedbar .inj { color: var(--bad); font-weight: 600; }
@@ -1057,8 +1062,8 @@ function frameIds(ids, from, minDist) {
   settleTok++; updateCamera();
 }
 function surgLeave() { surg.proc = null; surg.tool = null; simCursor(); tissueClearAll(); riskIds.clear(); markIds.clear(); hiddenIds.clear(); ghostIds.clear(); setPeel(0); theatreExit(); select(null); renderMods(); renderSurgery(); } // back to the surgery menu
-function surgStart(id) { surg.proc = PROCS.find(p => p.id === id) || null; surg.i = 0; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; surg.stats = new Map(); physReset(true); simCursor(); if (surg.proc) surgApply(); else renderSurgery(); }
-function surgGo(i) { if (!surg.proc) return; const n = surg.proc.steps.length; if (i < 0 || i > n) return; surg.acts = surg.acts.filter(a => a.k < i); surg.i = i; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; simCursor(); surgApply(); }
+function surgStart(id) { surg.proc = PROCS.find(p => p.id === id) || null; surg.i = 0; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; surg.where = null; surg.stats = new Map(); physReset(true); simCursor(); if (surg.proc) surgApply(); else renderSurgery(); }
+function surgGo(i) { if (!surg.proc) return; const n = surg.proc.steps.length; if (i < 0 || i > n) return; surg.acts = surg.acts.filter(a => a.k < i); surg.i = i; surg.t = 0; surg.tool = null; surg.said = ''; surg.miss = 0; surg.log = []; surg.where = null; simCursor(); surgApply(); }
 function surgLayers(animate) { // what has been divided, retracted or removed so far: whole earlier steps, and the tasks already done in this one
   const P = surg.proc, last = Math.min(surg.i, P.steps.length - 1), st = P.steps[last], side = P.side || 'both', hide = [], ghost = [...(st.ghost || [])];
   P.steps.forEach((s, k) => { if (k > last) return; hide.push(...(s.hide || [])); (s.tasks || []).forEach((t, j) => { if (k < last || j < surg.t || surg.i > last) { hide.push(...(t.hide || [])); ghost.push(...(t.ghost || [])); } }); });
@@ -1134,8 +1139,14 @@ function simCursor() { // the chosen instrument rides on the pointer over the mo
   const d = TOOL_ICON[surg.tool], svg = `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#fff" stroke-width="4"/><path d="${d}" stroke="#1e5eea" stroke-width="1.8"/></svg>`;
   stageEl.style.setProperty('--tool-cursor', `url("data:image/svg+xml,${encodeURIComponent(svg)}") 5 29`);
 }
+const WHERE_ROWS = [['sup', 'Superficial (in front)'], ['deep', 'Deep (behind)'], ['med', 'Medial'], ['lat', 'Lateral'], ['ceph', 'Above (cephalad)'], ['caud', 'Below (caudal)']];
+function whereHtml(label, open) { // where a structure lies in the undisturbed neck, direction by direction
+  const w = surg.proc && surg.proc.where && surg.proc.where[bare(label)]; if (!w) return '';
+  return `<details class="where"${open ? ' open' : ''}><summary><span>Where it lies</span><b>${esc(bare(label))}</b></summary><dl>${WHERE_ROWS.filter(([k]) => w[k]).map(([k, n]) => `<dt>${n}</dt><dd>${esc(w[k])}</dd>`).join('')}</dl>${w.note ? `<p class="fine">${esc(w.note)}</p>` : ''}</details>`;
+}
 function simDone(text, skip) {
   const st = surg.proc.steps[surg.i]; for (let k = 0; k <= (skip || 0); k++) surg.stats.set(surg.i + ':' + (surg.t + k), surg.miss);
+  const W = surg.proc.where || {}, Tk = st.tasks[surg.t] || {}, wl = [Tk.where, ...(Tk.target || []), ...(Tk.mark || [])].filter(Boolean).map(bare).find(l => W[l]); if (wl) surg.where = wl; // its relations are shown with the result
   surg.log.push(text); surg.t += 1 + (skip || 0); surg.tool = null; surg.said = ''; surg.miss = 0; simCursor(); surgLayers(true); surgPaint(surg.t < st.tasks.length);
 }
 function simFail(text) { surg.miss++; surg.said = text; renderSurgery(); }
@@ -1178,17 +1189,19 @@ function renderSurgery() {
   let sim = '';
   if (P.sim) {
     const last = surg.log.length ? `<ul class="simlog"><li>${esc(surg.log[surg.log.length - 1])}</li></ul>` : ''; // only the latest result; the rest is under the notes
+    const wh = surg.where ? whereHtml(surg.where, true) : '';
     if (T) {
       const body = T.choice ? `<div class="choices">${T.choice.map((o, k) => `<button class="btn" data-choice="${k}">${esc(o.t)}</button>`).join('')}</div>`
         : `<div class="tray${T.tool ? '' : ' off'}" role="group" aria-label="Instrument tray">${(P.instruments || []).map(id => `<button class="tool" data-tool="${id}" aria-pressed="${surg.tool === id}" title="${esc((INSTR.find(x => x.id === id) || {}).note || '')}"${T.tool ? '' : ' disabled'}>${toolSvg(id)}<span>${esc(toolName(id))}</span></button>`).join('')}</div>`;
       const hint = T.choice ? '' : !T.tool ? 'Click it on the model.' : T.retract ? (surg.tool ? `Drag it aside (${T.retract.min} mm or more), or click it.` : 'Pick an instrument.') : T.synthetic ? 'Click the red pool.' : T.target ? (surg.tool ? 'Click where to use it.' : 'Pick an instrument.') : 'Pick an instrument.';
       sim = `${last}${bar}<div class="checkbox${T.synthetic ? ' alarm' : ''}"><div class="exam-head"><h3>Task ${surg.t + 1} of ${st.tasks.length}</h3><button class="linkbtn" id="sim-show">Show me</button></div><p><b>${esc(T.do)}</b></p>${body}
-        ${surg.said ? `<div class="verdict bad">${esc(surg.said)}</div>` : hint ? `<p class="fine">${esc(hint)}</p>` : ''}</div>`;
-    } else sim = `${last}${bar}`;
+        ${surg.said ? `<div class="verdict bad">${esc(surg.said)}</div>` : hint ? `<p class="fine">${esc(hint)}</p>` : ''}</div>${wh}`; // the task stays on top; the relations of what was just found sit under it
+    } else sim = `${last}${wh}${bar}`;
   }
   const reading = `<p>${esc(st.action)}</p>${surg.i === 0 && P.setup ? `<p>${esc(P.setup)}</p>` : ''}
     ${hold ? '' : `<h3>In play</h3><div class="chips">${(st.focus || []).map(f => `<button class="s-chip" data-show="${esc(f)}">${esc(bare(f))}</button>`).join('')}</div>${riskHtml ? `<h3>At risk</h3><div class="risks">${riskHtml}</div>` : ''}`}
     ${T ? '' : `${(st.landmarks || []).length ? `<h3>Landmarks</h3><ul>${st.landmarks.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${st.pearl ? `<div class="pearl"><b>Pearl</b>${esc(st.pearl)}</div>` : ''}`}
+    ${P.where && (st.focus || []).some(f => P.where[bare(f)]) ? `<h3>Where things lie</h3><div class="wheres">${(st.focus || []).map(f => whereHtml(f)).join('')}</div>` : ''}
     ${surg.log.length > 1 ? `<h3>Done in this step</h3><ul class="simlog">${surg.log.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${credit(P)}${fine}`;
   ui.innerHTML = `<div class="eyebrow"><span>${esc(P.name)}</span><span>·</span><span>Step ${surg.i + 1} of ${n}</span></div><h2>${esc(st.title)}</h2>${dots}${surg.i === 0 && st.intro ? '<button class="linkbtn replay" data-preop="1">Replay positioning</button>' : ''}${check}${sim}
     <div class="nav"><button class="btn" data-go="${surg.i - 1}" ${surg.i === 0 ? 'disabled' : ''}>Back</button><button class="btn primary" data-go="${surg.i + 1}"${T ? ' disabled' : ''}>${surg.i === n - 1 ? 'Finish' : 'Next step'}</button><span class="spacer"></span><button class="linkbtn" data-proc="">All steps</button></div>${notes('Step notes', reading)}`;
