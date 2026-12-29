@@ -1255,12 +1255,13 @@ function tBinds(A) { // vertices of touching soft pieces that follow A, with how
     const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox;
     if (!fam && sy === 'viscera' && b.min.distanceTo(b.max) > 0.015) return;
     if (b.max.x < bb.min.x - FR || b.min.x > bb.max.x + FR || b.max.y < bb.min.y - FR || b.min.y > bb.max.y + FR || b.max.z < bb.min.z - FR || b.min.z > bb.max.z + FR) return;
-    const R = tRec(m), unpinned = fam || !(sy === 'artery' || sy === 'vein' || sy === 'nerve'), br = R.rest, nb = br.length / 3, js = [], is = [], ws = []; let touch = false;
+    const R = tRec(m), unpinned = fam || !(sy === 'artery' || sy === 'vein' || sy === 'nerve'), br = R.rest, nb = br.length / 3, js = [], is = [], ws = [], rider = m.userData.on === A.id, whole = !fam && (sy === 'lymph' || sy === 'viscera'); let touch = false, nd = 1e9, ni = -1; // what lies on a lobe goes with it at full strength
     for (let j = 0; j < nb; j++) {
       const x = br[j * 3], y = br[j * 3 + 1], z = br[j * 3 + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell); let best = -1, bd = FR * FR;
       for (let dx = -rng; dx <= rng; dx++) for (let dy = -rng; dy <= rng; dy++) for (let dz = -rng; dz <= rng; dz++) { const l = grid.get(key(cx + dx, cy + dy, cz + dz)); if (!l) continue; for (const i of l) { const ex = ar[i * 3] - x, ey = ar[i * 3 + 1] - y, ez = ar[i * 3 + 2] - z, d = ex * ex + ey * ey + ez * ez; if (d < bd) { bd = d; best = i; } } }
-      if (best >= 0) { const d = Math.sqrt(bd), end = unpinned ? 1 : 1 - R.pin[j]; if (d < TOUCH && end > 0.4) touch = true; js.push(j); is.push(best); ws.push((1 - tsmooth(d / FR)) * end); } // contact at a vessel's end counts; a vessel merely running alongside does not
+      if (best >= 0) { const d = Math.sqrt(bd), end = unpinned ? 1 : 1 - R.pin[j]; if (d < TOUCH && end > 0.4) touch = true; js.push(j); is.push(best); ws.push(rider ? 1 : (1 - tsmooth(d / FR)) * end); if (d < nd) { nd = d; ni = best; } } // contact at a vessel's end counts; a vessel merely running alongside does not
     }
+    if (touch && whole) { let w = 0; for (const x of ws) if (x > w) w = x; js.length = is.length = ws.length = 0; for (let j = 0; j < nb; j++) { js.push(j); is.push(ni); ws.push(w); } } // a node or small gland is carried whole, by the point it sits on
     if (touch) out.push({ rec: R, j: Int32Array.from(js), i: Int32Array.from(is), w: Float32Array.from(ws) });
   });
   tissue.binds.set(A.id, out); return out;
@@ -1278,7 +1279,9 @@ function tRefresh() { // carry followers along, then write every piece that has 
     if (!(tNonzero(A.base) || tNonzero(A.user) || tNonzero(A.perm))) continue;
     for (const b of tBinds(A)) { if (b.rec.m.userData.system === 'fascia' && tNonzero(b.rec.base)) continue; // a sheet with a pose of its own is already there
       const f = b.rec.fol; let t = pull.get(b.rec); if (!t) pull.set(b.rec, t = new Float32Array(b.rec.n));
-      for (let q = 0; q < b.j.length; q++) { const j = b.j[q] * 3, i = b.i[q] * 3, w = b.w[q]; t[b.j[q]] += w; f[j] += (A.base[i] + A.user[i] + A.perm[i]) * w; f[j + 1] += (A.base[i + 1] + A.user[i + 1] + A.perm[i + 1]) * w; f[j + 2] += (A.base[i + 2] + A.user[i + 2] + A.perm[i + 2]) * w; } }
+      const L = A.lin, ar = A.rest, br = b.rec.rest;
+      for (let q = 0; q < b.j.length; q++) { const j = b.j[q] * 3, i = b.i[q] * 3, w = b.w[q]; t[b.j[q]] += w; f[j] += (A.base[i] + A.user[i] + A.perm[i]) * w; f[j + 1] += (A.base[i + 1] + A.user[i + 1] + A.perm[i + 1]) * w; f[j + 2] += (A.base[i + 2] + A.user[i + 2] + A.perm[i + 2]) * w;
+        if (L) { const x = br[j] - ar[i], z = br[j + 2] - ar[i + 2]; f[j] += (L[0] * x + L[1] * z) * w; f[j + 2] += (L[2] * x + L[3] * z) * w; } } } // a turned piece turns its followers with it: without this each one copies its nearest point and crumples
   }
   pull.forEach((t, r) => { const held = 1 - (r.free || 0); for (let v = 0; v < r.n; v++) { const d = Math.max(1, t[v]) / held; if (d !== 1) for (let a = 0; a < 3; a++) r.fol[v * 3 + a] = held ? r.fol[v * 3 + a] / d : 0; } }); // pulled by two neighbours, it goes with their mean, not their sum; once freed, with neither
   for (const r of [...tissue.recs.values()]) { const nz = tNonzero(r.base) || tNonzero(r.user) || tNonzero(r.fol) || tNonzero(r.perm); if (nz || r.applied) tApply(r); r.applied = nz; }
@@ -1295,16 +1298,16 @@ function tissueReset(instant) { // the user's own pulling goes back; poses stay
   if (instant) { from.forEach(({ r }) => r.user.fill(0)); tRefresh(); return; }
   tAnimate(e => from.forEach(({ r, u }) => { for (let k = 0; k < u.length; k++) r.user[k] = u[k] * (1 - e); }), 300);
 }
-function tissueClearAll() { physReset(true); tissue.poses = []; for (const r of tissue.recs.values()) { r.user.fill(0); r.base.fill(0); r.perm.fill(0); r.free = 0; } tissue.binds.clear(); cancelAnimationFrame(tissue.raf); tRefresh(); }
+function tissueClearAll() { physReset(true); tissue.poses = []; for (const r of tissue.recs.values()) { r.user.fill(0); r.base.fill(0); r.perm.fill(0); r.free = 0; r.lin = null; } tissue.binds.clear(); cancelAnimationFrame(tissue.raf); tRefresh(); }
 function tissuePoses(list, instant, freed) { // list: [{ids, v:[x,y,z] metres}]; each piece moves by v at full weight in the free part
-  const want = new Map();
+  const want = new Map(), lins = new Map();
   if (freed) for (const id of freed) { const m = meshes.get(id); if (m) tRec(m); }
   for (const p of list) for (const id of p.ids) { const m = meshes.get(id); if (!m || !SOFT_SYS.has(m.userData.system)) continue; const r = tRec(m), s = m.userData.side === 'r' ? -1 : (m.userData.side === 'l' ? 1 : p.sign || 1), t = new Float32Array(r.n * 3);
     const pv = p.pivot && theatrePoint(new THREE.Vector3(p.pivot[0] * (p.sign || s), p.pivot[1], p.pivot[2])), ang = -(p.sign || s) * (p.roll || 0), co = Math.cos(ang), si = Math.sin(ang); // roll: about the long axis, turning the front of a lobe towards the midline
-    for (let i = 0; i < r.n; i++) { const w = r.pin[i]; let rx = 0, rz = 0; if (pv && p.roll) { const x = r.rest[i * 3] - pv.x, z = r.rest[i * 3 + 2] - pv.z; rx = x * co + z * si - x; rz = -x * si + z * co - z; } t[i * 3] = (p.v[0] * s + rx) * w; t[i * 3 + 1] = p.v[1] * w; t[i * 3 + 2] = (p.v[2] + rz) * w; } want.set(id, t); }
-  const from = [...tissue.recs.values()].map(r => ({ r, b: r.base.slice(), t: want.get(r.id) || new Float32Array(r.n * 3), f: r.free || 0, g: freed && freed.has(r.id) ? 1 : 0 }));
+    for (let i = 0; i < r.n; i++) { const w = r.pin[i]; let rx = 0, rz = 0; if (pv && p.roll) { const x = r.rest[i * 3] - pv.x, z = r.rest[i * 3 + 2] - pv.z; rx = x * co + z * si - x; rz = -x * si + z * co - z; } t[i * 3] = (p.v[0] * s + rx) * w; t[i * 3 + 1] = p.v[1] * w; t[i * 3 + 2] = (p.v[2] + rz) * w; } want.set(id, t); if (pv && p.roll) lins.set(id, [co - 1, si, -si, co - 1]); }
+  const from = [...tissue.recs.values()].map(r => ({ r, b: r.base.slice(), t: want.get(r.id) || new Float32Array(r.n * 3), f: r.free || 0, g: freed && freed.has(r.id) ? 1 : 0, l0: r.lin || [0, 0, 0, 0], l1: lins.get(r.id) || [0, 0, 0, 0] }));
   tissue.binds.clear();
-  const step = e => from.forEach(({ r, b, t, f, g }) => { r.free = f + (g - f) * e; for (let k = 0; k < b.length; k++) r.base[k] = b[k] + (t[k] - b[k]) * e; });
+  const step = e => from.forEach(({ r, b, t, f, g, l0, l1 }) => { r.free = f + (g - f) * e; r.lin = l0.map((x, k) => x + (l1[k] - x) * e); for (let k = 0; k < b.length; k++) r.base[k] = b[k] + (t[k] - b[k]) * e; });
   if (instant) { step(1); tRefresh(); } else tAnimate(step, 420);
 }
 function tissueStart(e) { // pointer went down: is there a soft piece under it for the tool to take hold of?

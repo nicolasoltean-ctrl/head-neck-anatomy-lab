@@ -71,7 +71,7 @@ never read against a new manifest.
 Tissue is always soft (Explore and Surgery): dragging a muscle, vessel, nerve or organ pulls it, in proportion to its length, and it
 springs back on release; drag empty space, bone or skin, or hold Alt/Option, to orbit. Muscles, vessels and nerves stay held at their
 ends (`tRec` pins), vessels, nerves, nodes and small glands touching a pulled piece follow it over 5 mm, the gland's parts carry
-each other, bone/cartilage/skin/brain are rigid. A fascial plane is never carried along in pieces: only a muscle's own
+each other, bone/cartilage/skin/brain are rigid. What lies on a lobe (`on`) turns rigidly with it at full weight, and a node or small gland is carried whole by the point it sits on, so a rolled lobe does not crumple its riders (`lin` on the record holds the turn). The venous plexus on the gland is six smooth tributaries per lobe, each drawn to the thyroid vein it drains to, with no random twigs. A fascial plane is never carried along in pieces: only a muscle's own
 fascia goes with it, as one sheet (`WRAPS`); every other plane stays whole where it lies until a step poses or hides it. Procedure tasks can carry `"pose": [{"label", "v": [lateral,
 up, anterior] mm}]`; finished tasks move those structures (the latest pose per label wins). A step may carry its own `pose`,
 applied as it opens. A task's `free` lists `on` pieces dissected off their parent, which then stay put while it is moved further

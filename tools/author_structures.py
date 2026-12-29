@@ -300,22 +300,18 @@ def main():
         vein(f"inferior-thyroid-veins-{sd}-a", "Inferior thyroid veins", tube(i1, taper(1.25, 1.9)))
         vein(f"inferior-thyroid-veins-{sd}-b", "Inferior thyroid veins", tube(i2, taper(1.15, 1.7)))
 
-        # the venous plexus on the surface of the gland, draining to the three thyroid veins
-        rng = np.random.default_rng(40 + (s > 0))
-        def twig(p_from, p_to, r0, r1, lift=0.55, wob=1.0):
-            u = np.linspace(0, 1, 7); th = np.interp(u, [0, 1], [p_from[0], p_to[0]]); y = np.interp(u, [0, 1], [p_from[1], p_to[1]])
-            th[1:-1] += rng.uniform(-6, 6, 5) * wob; y[1:-1] += rng.uniform(-1.6, 1.6, 5) * wob
-            return tube([G.surface(s * t, h, lift) for t, h in zip(th, y)], taper(r0, r1), 7, 0.5), list(zip(th, y))
-        trees = [((97, 1458.5), [(62, 1470), (44, 1453), (66, 1441), (104, 1447), (82, 1473)]),
-                 ((63, 1479.0), [(50, 1466), (86, 1469), (60, 1458)]),
-                 ((54, 1431.8), [(78, 1440), (38, 1446), (94, 1436)])]
-        parts = []
-        for hub, leaves in trees:
-            for leaf in leaves:
-                geo, pts = twig(hub, leaf, 0.6, 0.24); parts.append(geo)
-                a0 = pts[3]; sprout = (a0[0] + rng.uniform(-17, 17), a0[1] + rng.uniform(-7, 7)); parts.append(twig(a0, sprout, 0.32, 0.15, wob=0.5)[0])
+        # the venous plexus on the surface of the gland: a few smooth tributaries, each traceable to the thyroid vein it drains to
+        # (thickest where it joins that vein), with no random twigs
+        def trib(path, r0=0.8, r1=0.38): return tube([G.surface(s * t, h, 0.65) for t, h in path], taper(r0, r1), 8, 0.5)
+        mid_a, mid_b = (a(1462) + b(1462)) / 2, (a(1448) + b(1448)) / 2
+        parts = [trib([(97, 1458.5), (88, 1462.0), (0.5 * (88 + mid_a), 1465.5), (mid_a - 6, 1468.0)]),      # middle thyroid vein, upper tributary
+                 trib([(97, 1458.5), (88, 1454.0), (0.5 * (88 + mid_b), 1450.0), (mid_b - 8, 1447.0)]),      # middle thyroid vein, lower tributary
+                 trib([(63, 1479.0), (60, 1474.5), (a(1470) + 14, 1470.0), (a(1464) + 12, 1464.0)]),        # superior thyroid vein, anterior tributary
+                 trib([(63, 1479.0), (72, 1475.5), (82, 1472.5)], 0.7, 0.36),                               # superior thyroid vein, lateral tributary
+                 trib([(54, 1431.8), (53, 1436.5), (a(1441) + 14, 1441.0), (a(1447) + 12, 1447.0)]),        # inferior thyroid vein, anterior tributary
+                 trib([(54, 1431.8), (64, 1435.0), (76, 1438.0), (88, 1441.5)], 0.7, 0.36)]                 # inferior thyroid vein, lateral tributary
         vein(f"thyroid-venous-plexus-{sd}", "Thyroid venous plexus", merge(parts), on=lobe_id)
-        parts = [twig((9, 1438.0), leaf, 0.55, 0.22)[0] for leaf in ((26, 1445), (3, 1449.5), (17, 1452), (-2, 1441))]
+        parts = [trib([(9, 1438.0), (8, 1443.0), (6, 1448.5)], 0.7, 0.36)]
         vein(f"thyroid-venous-plexus-isthmus-{sd}", "Thyroid venous plexus", merge(parts), on="thyroid-isthmus")
 
         # anterior jugular vein: paramedian, in front of the strap muscles, then deep to sternocleidomastoid at the root of the neck
