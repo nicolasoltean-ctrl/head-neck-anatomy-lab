@@ -112,6 +112,7 @@ puts the smoothed skin normals back on leaving). The wound is cut in the skin sh
 
 Case fields used only in theatre:
 - procedure `where`: `{label: {sup, deep, med, lat, ceph, caud, note}}`, the relations of a structure in the undisturbed neck (superficial/in front, deep/behind, medial, lateral, above, below). Shown under the task box for the structure a task just dealt with (`whereHtml`; a task may name another label with `where`), and for the step's `focus` structures in the step notes.
+- a `where` entry may carry `place: {solid, plain, ghost, span, note}`: a button on its card opens a small side view (`placeShow`) of the structure and those neighbours at rest, before any pose, with a colour key. The superior parathyroid is authored 2.6 mm behind the lobe surface so that it lies behind the nerve's plane there.
 - task `field`: `{mark, cut, open 0..1, shut, retractor, rblade, dressing}`, cumulative.
 - step `window`: `[dx, dy]` metres, where this step's retractors have drawn the opening.
 - step `view.theatre`: `{angle: [theta, phi], dist, target}` overriding the step's framing.

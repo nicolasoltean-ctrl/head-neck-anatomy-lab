@@ -213,7 +213,9 @@ class Gland:
         a = math.radians(th); out = np.array([math.sin(a), 0.0, math.cos(a)]); up = np.array([0.0, 1.0, 0.0]); return np.array([out, up, np.cross(out, up)])
     def parathyroid(self, side, which):
         th, y, radii = {"superior": (116.0, 1468.0, (1.35, 3.3, 2.3)), "inferior": (101.0, 1436.5, (1.3, 3.0, 2.2))}[which]
-        c = self.surface(side * th, y, 0.85); return ellipsoid(c, self.frame(side * th, y), radii)
+        c = self.surface(side * th, y, 0.85)
+        if which == "superior": c = c + np.array([side * -0.8, 0.0, -2.6])  # at the back edge of the lobe, behind the coronal plane of the recurrent laryngeal nerve
+        return ellipsoid(c, self.frame(side * th, y), radii)
     def zuckerkandl(self, side):
         th, y = side * 122.0, 1457.5; r = float(self.outer(th, y)); c = from_polar(th, r + 0.3, y)
         v, t = ellipsoid(c, self.frame(th, y), (2.6, 4.6, 2.8)); n = (v - c) / np.linalg.norm(v - c, axis=1, keepdims=True)

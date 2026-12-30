@@ -1681,7 +1681,23 @@
    "lat": "Carotid sheath.",
    "ceph": "Upper pole and the posterior branch of the superior thyroid artery.",
    "caud": "About 1 cm below, the inferior thyroid artery crosses the recurrent laryngeal nerve.",
-   "note": "This is its place in the undisturbed neck. When the lobe is turned forwards the gland comes forward with it, so on screen it can appear in front of the nerve."
+   "note": "This is its place in the undisturbed neck. When the lobe is turned forwards the gland comes forward with it, so in the operating view it can appear in front of the nerve.",
+   "place": {
+    "solid": [
+     "Recurrent laryngeal nerve"
+    ],
+    "plain": [
+     "Inferior thyroid artery"
+    ],
+    "ghost": [
+     "Thyroid gland",
+     "Trachea",
+     "Oesophagus",
+     "Cricoid cartilage"
+    ],
+    "span": 17,
+    "note": "Seen from the right side, before the lobe is turned. The gland sits on the back edge of the lobe, behind the plane of the nerve, which climbs in front of it to enter the larynx."
+   }
   },
   "Inferior parathyroid gland": {
    "sup": "The lower pole of the thyroid lobe, on whose back or side surface it usually sits, then sternothyroid and sternohyoid.",
@@ -1690,7 +1706,22 @@
    "lat": "Carotid sheath.",
    "ceph": "The inferior thyroid artery entering the gland, usually within about 1 cm.",
    "caud": "Thyrothymic ligament and thymus, where the gland may also be found.",
-   "note": "Its position varies more than that of the superior gland."
+   "note": "Its position varies more than that of the superior gland.",
+   "place": {
+    "solid": [
+     "Recurrent laryngeal nerve"
+    ],
+    "plain": [
+     "Inferior thyroid artery"
+    ],
+    "ghost": [
+     "Thyroid gland",
+     "Trachea",
+     "Oesophagus"
+    ],
+    "span": 17,
+    "note": "Seen from the right side, before the lobe is turned. The gland sits on the lower pole, in front of the plane of the nerve."
+   }
   },
   "Inferior thyroid veins": {
    "sup": "Sternothyroid and, lower down, the manubrium.",
