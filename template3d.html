@@ -430,7 +430,7 @@ body.theatre .theatre-bar { display: flex; }
           </div>
         </div>
         <div class="theatre-bar"><button class="btn" id="th-exit">Exit</button><button class="btn" id="th-full">Full screen</button><span id="th-title"></span></div>
-        <div class="hint">drag rotate · right-drag or shift-drag pan · scroll zoom · click to select · shift-click adds</div>
+        <div class="hint">drag rotate · right-drag or shift-drag pan · scroll zoom · click to select · shift-click adds · alt-drag pulls soft tissue</div>
       </div>
       <div class="controls">
         <div class="ctl">
@@ -632,9 +632,22 @@ const loaded = new Set(); const loading = new Map();
 /* ---------- Camera orbit ---------- */
 const orbit = { theta: 0.35, phi: 1.35, dist: radius * 3.4, target: center.clone(), panX: 0, panY: 0 };
 let needsRender = true;
-function updateCamera() {
+const cam = { theta: 0, phi: 0, dist: 0, target: new THREE.Vector3(), set: false, tau: 0, moving: false }; // the view as drawn; it follows `orbit`, the view asked for
+const camStill = () => { try { return reduceMotion.matches || preop.on; } catch (e) { return true; } }; // while the page is still loading, or motion is unwanted, the view jumps
+function updateCamera(how) { // how: true = jump there; 'hand' = follow the hand closely; otherwise glide (a step or a button moved the view)
   if (state.pop) { state.pop = null; popEl.hidden = true; }
-  const { theta, phi, dist, target } = orbit;
+  if (how === true || !cam.set || camStill()) { cam.theta = orbit.theta; cam.phi = orbit.phi; cam.dist = orbit.dist; cam.target.copy(orbit.target); cam.set = true; cam.moving = false; camApply(); return; }
+  cam.tau = how === 'hand' ? 0.055 : 0.2; cam.moving = true; cam.last = 0;
+  if (how !== 'hand') { const d = orbit.theta - cam.theta; if (Math.abs(d) > Math.PI) cam.theta += Math.round(d / (2 * Math.PI)) * 2 * Math.PI; } // never the long way round
+}
+function camStep(now) { // called every frame: ease the drawn view towards the one asked for
+  if (!cam.moving) return; const dt = cam.last ? Math.min(0.05, (now - cam.last) / 1000) : 1 / 60, k = 1 - Math.exp(-dt / cam.tau); cam.last = now;
+  cam.theta += (orbit.theta - cam.theta) * k; cam.phi += (orbit.phi - cam.phi) * k; cam.dist += (orbit.dist - cam.dist) * k; cam.target.lerp(orbit.target, k);
+  if (Math.abs(orbit.theta - cam.theta) < 4e-4 && Math.abs(orbit.phi - cam.phi) < 4e-4 && Math.abs(orbit.dist - cam.dist) < orbit.dist * 4e-4 && cam.target.distanceToSquared(orbit.target) < 1e-9) { cam.theta = orbit.theta; cam.phi = orbit.phi; cam.dist = orbit.dist; cam.target.copy(orbit.target); cam.moving = false; }
+  camApply();
+}
+function camApply() {
+  const { theta, phi, dist, target } = cam;
   const sp = Math.sin(phi);
   camera.position.set(target.x + dist * sp * Math.sin(theta), target.y + dist * Math.cos(phi), target.z + dist * sp * Math.cos(theta));
   const lie = theatre.posed ? Math.min(Math.PI / 2, Math.abs(theta)) : 0; camera.up.set(0, Math.cos(lie), Math.sin(lie)); // in theatre the patient lies down: from the side, anterior is up
@@ -656,7 +669,7 @@ function setView(v) { const [t, p] = VIEWS[v]; orbit.theta = t; orbit.phi = p; o
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 document.getElementById('spin').onclick = e => { state.spin = !state.spin; e.currentTarget.setAttribute('aria-pressed', String(state.spin)); needsRender = true; };
 
-let drag = null; const pointers = new Map(); let pinchDist = 0;
+let drag = null; const pointers = new Map(); let pinchDist = 0; let hoverEv = null, hoverRaf = 0;
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, pan: e.button === 2 || e.shiftKey, id: e.pointerId, tissue: (e.button === 0 && !e.shiftKey) ? tissueStart(e) : null };
@@ -665,17 +678,17 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinchDist && state.mode === 'scope') { scopeAdvance((d - pinchDist) * 0.25); } else if (pinchDist) { orbit.dist = clampDist(orbit.dist * pinchDist / d); updateCamera(); } pinchDist = d; return; }
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinchDist && state.mode === 'scope') { scopeAdvance((d - pinchDist) * 0.25); } else if (pinchDist) { orbit.dist = clampDist(orbit.dist * pinchDist / d); updateCamera('hand'); } pinchDist = d; return; }
   if (drag && drag.id === e.pointerId) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) { drag.moved = true; canvas.classList.add('panning'); }
     if (!drag.moved) return;
     if (drag.tissue) { tissueMove(e, drag.tissue); return; }
     if (state.mode === 'scope') { scope.yaw = Math.max(-1.0, Math.min(1.0, scope.yaw - dx * 0.005)); scope.pitch = Math.max(-1.0, Math.min(1.0, scope.pitch + dy * 0.005)); scopeUpdate(); }
-    else if (drag.pan) { pan(dx, dy); } else { orbit.theta -= dx * 0.008; orbit.phi = Math.min(Math.PI - 0.05, Math.max(0.05, orbit.phi - dy * 0.008)); if (theatre.posed) { orbit.theta = Math.max(-1.75, Math.min(1.75, orbit.theta)); orbit.phi = Math.max(0.35, Math.min(2.5, orbit.phi)); } updateCamera(); }
+    else if (drag.pan) { pan(dx, dy); } else { orbit.theta -= dx * 0.008; orbit.phi = Math.min(Math.PI - 0.05, Math.max(0.05, orbit.phi - dy * 0.008)); if (theatre.posed) { orbit.theta = Math.max(-1.75, Math.min(1.75, orbit.theta)); orbit.phi = Math.max(0.35, Math.min(2.5, orbit.phi)); } updateCamera('hand'); }
     return;
   }
-  hover(e);
+  hoverEv = e; if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (hoverEv && !drag && !cam.moving) hover(hoverEv); }); // at most one look-up under the pointer per frame, and none while the view is moving
 });
 function endPointer(e) {
   pointers.delete(e.pointerId);
@@ -686,11 +699,11 @@ canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('point
 canvas.addEventListener('pointerleave', () => showTip(null));
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 const clampDist = d => Math.min(radius * 12, Math.max(radius * 0.6, d));
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (state.mode === 'scope') { scopeAdvance(e.deltaY < 0 ? 2 : -2); return; } orbit.dist = clampDist(orbit.dist * (e.deltaY > 0 ? 1.1 : 1 / 1.1)); updateCamera(); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (state.mode === 'scope') { scopeAdvance(e.deltaY < 0 ? 2 : -2); return; } orbit.dist = clampDist(orbit.dist * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022)); updateCamera('hand'); }, { passive: false }); // in proportion to the scroll, so a trackpad zooms evenly
 function pan(dx, dy) {
   const r = canvas.getBoundingClientRect(); const k = orbit.dist * Math.tan(camera.fov * Math.PI / 360) * 2 / r.height;
   const right = new THREE.Vector3(); const up = new THREE.Vector3(); camera.matrix.extractBasis(right, up, new THREE.Vector3());
-  orbit.target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k); updateCamera();
+  orbit.target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k); updateCamera('hand');
 }
 
 /* ---------- Mesh loading ---------- */
@@ -1086,6 +1099,12 @@ function surgLayers(animate) { // what has been divided, retracted or removed so
   meshes.forEach(m => { const on = m.userData.on; if (on && hiddenIds.has(on) && !freed.includes(m.userData.id)) hiddenIds.add(m.userData.id); }); // what is still on a removed lobe goes with it
   tissuePoses([...poses.values()].map(q => ({ ids: surgIds(q.label, side), v: q.v.map(x => x / 1000), roll: (q.roll || 0) * Math.PI / 180, pivot: q.pivot && q.pivot.map(x => x / 1000), sign: side === 'r' ? -1 : 1 })), !animate, new Set(freed));
 }
+let warmTok = 0;
+function surgWarm() { // while the step is being read, work out what follows each piece its tasks will move, one piece at a time, so the manoeuvre itself starts at once
+  const P = surg.proc, st = P && P.steps[surg.i], tok = ++warmTok; if (!st || !P.sim) return;
+  const ids = []; (st.tasks || []).forEach(t => [...(t.pose || []).map(q => q.label), ...(t.retract ? t.target || [] : [])].forEach(lab => surgIds(lab, P.side || 'both').forEach(id => { if (!ids.includes(id)) ids.push(id); })));
+  (function next() { if (tok !== warmTok || !ids.length) return; const m = meshes.get(ids.shift()); if (m && SOFT_SYS.has(m.userData.system)) tBinds(tRec(m)); setTimeout(next, 60); })();
+}
 function surgApply() {
   placeHide(); const P = surg.proc; if (!P) { renderSurgery(); return; }
   const done = surg.i >= P.steps.length, st = P.steps[Math.min(surg.i, P.steps.length - 1)];
@@ -1093,7 +1112,7 @@ function surgApply() {
   const sys = st.view.systems || ['skin', 'muscle', 'bone'];
   setSystems(sys); setPeel(st.view.peel || 0);
   state.side = 'both'; document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.side === 'both')));
-  tissueReset(true); physReset(false); physReplay(); surgLayers(false); state.isolate = false; surgPaint();
+  tissueReset(true); physReset(false); physReplay(); surgLayers(false); state.isolate = false; surgPaint(); surgWarm();
   const token = P.id + ':' + surg.i; surg.token = token;
   Promise.all(sys.map(k => loadSystem(k))).then(() => { if (surg.token === token && state.mode === 'surgery') { surgLayers(false); surgPaint(); } });
 }
@@ -1336,10 +1355,12 @@ function tRefresh() { // carry followers along, then write every piece that has 
   physMarks(); tissueUi();
 }
 function tissueUi() {}
-function tAnimate(step, ms, done) { // run step(u) for u 0..1, easing out
-  cancelAnimationFrame(tissue.raf); const t0 = performance.now();
+function tAnimate(step, ms, done, inout) { // run step(u) for u 0..1; inout: ease in and out (a manoeuvre), otherwise ease out (a spring back)
+  cancelAnimationFrame(tissue.raf);
   if (reduceMotion.matches) { step(1); tRefresh(); if (done) done(); return; }
-  (function f(now) { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); step(e); tRefresh(); if (u < 1) tissue.raf = requestAnimationFrame(f); else if (done) done(); })(t0);
+  step(inout ? 0.004 : 0); tRefresh(); // the first refresh works out what follows what, which can take a moment: do it before the clock starts, not during the motion
+  let t0 = 0;
+  tissue.raf = requestAnimationFrame(function f(now) { if (!t0) t0 = now; const u = Math.min(1, (now - t0) / ms), e = inout ? u * u * u * (u * (u * 6 - 15) + 10) : 1 - Math.pow(1 - u, 3); step(e); tRefresh(); if (u < 1) tissue.raf = requestAnimationFrame(f); else if (done) done(); });
 }
 function tissueReset(instant) { // the user's own pulling goes back; poses stay
   const from = [...tissue.recs.values()].map(r => ({ r, u: r.user.slice() }));
@@ -1354,14 +1375,13 @@ function tissuePoses(list, instant, freed) { // list: [{ids, v:[x,y,z] metres}];
     const pv = p.pivot && theatrePoint(new THREE.Vector3(p.pivot[0] * (p.sign || s), p.pivot[1], p.pivot[2])), ang = -(p.sign || s) * (p.roll || 0), co = Math.cos(ang), si = Math.sin(ang); // roll: about the long axis, turning the front of a lobe towards the midline
     for (let i = 0; i < r.n; i++) { const w = r.pin[i]; let rx = 0, rz = 0; if (pv && p.roll) { const x = r.rest[i * 3] - pv.x, z = r.rest[i * 3 + 2] - pv.z; rx = x * co + z * si - x; rz = -x * si + z * co - z; } t[i * 3] = (p.v[0] * s + rx) * w; t[i * 3 + 1] = p.v[1] * w; t[i * 3 + 2] = (p.v[2] + rz) * w; } want.set(id, t); if (pv && p.roll) lins.set(id, [co - 1, si, -si, co - 1]); }
   const from = [...tissue.recs.values()].map(r => ({ r, b: r.base.slice(), t: want.get(r.id) || new Float32Array(r.n * 3), f: r.free || 0, g: freed && freed.has(r.id) ? 1 : 0, l0: r.lin || [0, 0, 0, 0], l1: lins.get(r.id) || [0, 0, 0, 0] }));
-  tissue.binds.clear();
   const step = e => from.forEach(({ r, b, t, f, g, l0, l1 }) => { r.free = f + (g - f) * e; r.lin = l0.map((x, k) => x + (l1[k] - x) * e); for (let k = 0; k < b.length; k++) r.base[k] = b[k] + (t[k] - b[k]) * e; });
-  if (instant) { step(1); tRefresh(); } else tAnimate(step, 420);
+  if (instant) { step(1); tRefresh(); } else tAnimate(step, 650, null, true);
 }
 function tissueStart(e) { // pointer went down: is there a soft piece under it for the tool to take hold of?
   const Tk = state.mode === 'surgery' ? simTask() : null;
   const instr = !!(Tk && Tk.retract && surg.tool && Tk.tool && Tk.tool.includes(surg.tool) && ['retractor-hand', 'retractor-self', 'finger', 'forceps'].includes(surg.tool)); // a retractor or finger dragging a structure aside
-  if (!instr && (!(state.mode === 'explore' || state.mode === 'surgery') || e.altKey)) return null; // soft tissue always gives; hold Alt/Option to orbit over it
+  if (!instr && (!(state.mode === 'explore' || state.mode === 'surgery') || !e.altKey)) return null; // a drag turns the specimen; tissue is pulled only by an instrument in a retraction task, or with Alt/Option held
   const m = castAt(e), hit = castAt.hit; if (!m || !hit) return null; if (!SOFT_SYS.has(m.userData.system) || (m.userData.system === 'fascia' && !instr)) return null;
   if (instr && !Tk.target.some(spec => surgIds(spec, surg.proc.side || 'both').includes(m.userData.id))) return null;
   const r = tRec(m), id = m.userData.id, many = false;
@@ -1886,7 +1906,8 @@ function placeMarkTag() { // the name of a marked structure, with a leader to a 
 }
 function frame() {
   requestAnimationFrame(frame);
-  if (state.spin) { orbit.theta += 0.004; updateCamera(); }
+  if (state.spin) { orbit.theta += 0.004; updateCamera(true); }
+  camStep(performance.now());
   opTick();
   if (needsRender && !preop.on) { if (operating()) renderOperating(); else renderer.render(scene, activeCam()); placeMarkTag(); needsRender = false; }
 }
@@ -1980,7 +2001,7 @@ const wrapEl = document.querySelector('.wrap');
 let settleTok = 0;
 function settleFront() {
   const tok = ++settleTok, from = orbit.theta, t0 = performance.now();
-  (function step(now) { if (tok !== settleTok) return; const u = Math.min(1, (now - t0) / 1700), e = 1 - Math.pow(1 - u, 3); orbit.theta = from * (1 - e); updateCamera(); if (u < 1) requestAnimationFrame(step); })(t0);
+  (function step(now) { if (tok !== settleTok) return; const u = Math.min(1, (now - t0) / 1700), e = 1 - Math.pow(1 - u, 3); orbit.theta = from * (1 - e); updateCamera(true); if (u < 1) requestAnimationFrame(step); })(t0);
 }
 canvas.addEventListener('pointerdown', () => { settleTok++; }, true); canvas.addEventListener('wheel', () => { settleTok++; }, { capture: true, passive: true });
 function enterApp() {
@@ -1993,7 +2014,7 @@ function enterApp() {
   if (reduceMotion.matches || !splash.r) { finish(); return; }
   // give the sculpture's pose to the main camera: turning the model by +a is the camera orbiting by -a
   splash.frozen = true; setView('front');
-  let a = splash.angle % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; orbit.theta = -a; updateCamera();
+  let a = splash.angle % (2 * Math.PI); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; orbit.theta = -a; updateCamera(true);
   const head = document.getElementById('splash-head'), wm = introEl.querySelector('.wordmark');
   const hr = head.getBoundingClientRect(), sr = stageEl.getBoundingClientRect(), wr = wm.getBoundingClientRect(), br = document.getElementById('brand').getBoundingClientRect();
   // both cameras share one field of view and distance, so matching the canvas heights makes the two heads the same size

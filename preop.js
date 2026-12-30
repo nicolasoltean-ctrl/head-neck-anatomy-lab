@@ -491,7 +491,7 @@ function theatreAnatomy(on) {
   physReset(false); tissue.recs.forEach(r => { r.base.fill(0); r.user.fill(0); r.perm.fill(0); r.fol.fill(0); tApply(r); }); tissue.recs.clear(); tissue.binds.clear();
   theatre.posed = on;
   meshes.forEach(on ? poseAtlasMesh : unposeAtlasMesh);
-  applyVisibility(); updateCamera();
+  applyVisibility(); updateCamera(true);
 }
 const theatrePoint = p => (theatre.posed ? posePoint(p, { ext: preop.E2, turn: 0, lift: 0 }) : p); // an atlas coordinate, as it lies in theatre
 const operating = () => theatre.on && theatre.posed && !preop.on && state.mode === 'surgery' && !!preop.o;
